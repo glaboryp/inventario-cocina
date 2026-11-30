@@ -8,5 +8,10 @@ export type Db = PgDatabase<PgQueryResultHKT, typeof schema>
 let db: Db | undefined
 
 export function useDb(): Db {
-  return (db ??= drizzle(postgres(process.env.DATABASE_URL!, { prepare: false }), { schema }))
+  if (!db) {
+    const url = process.env.DATABASE_URL
+    if (!url) throw new Error('DATABASE_URL no está definida')
+    db = drizzle(postgres(url, { prepare: false }), { schema })
+  }
+  return db
 }
