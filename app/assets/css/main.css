@@ -75,6 +75,8 @@
   .icon-btn:hover { @apply bg-sunken text-ink; }
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
+  .field { @apply block w-full h-tap-lg px-3.5 rounded-control border border-control bg-surface text-base text-ink; }
+  .label { @apply block mb-1.5 text-sm font-medium text-ink-muted; }
 }
 
 @layer components {
