@@ -1,0 +1,26 @@
+<script setup lang="ts">
+import { Plus } from 'lucide-vue-next'
+import type { Category, Drawer, Product } from '~~/shared/types'
+
+const props = defineProps<{ drawer: Drawer; products: Product[]; total: number; categories: Category[]; today: string | null; canAdd: boolean }>()
+defineEmits<{ select: [product: Product]; add: [] }>()
+
+const sorted = computed(() => [...props.products].sort((a, b) => a.name.localeCompare(b.name, 'es')))
+</script>
+
+<template>
+  <section class="drawer" :aria-labelledby="`d-${drawer.id}`">
+    <header class="flex items-center gap-3 pl-4 pr-2 pt-2 pb-1 min-h-tap">
+      <h2 :id="`d-${drawer.id}`" class="text-lg font-semibold leading-6 text-ink">{{ drawer.name }}</h2>
+      <span class="text-sm text-ink-muted tabular-nums whitespace-nowrap">{{ total }} {{ total === 1 ? 'producto' : 'productos' }}</span>
+      <span class="flex-1" />
+      <button v-if="canAdd" type="button" class="icon-btn shrink-0 -mr-2" :aria-label="`Añadir producto a ${drawer.name}`" @click="$emit('add')">
+        <Plus class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
+      </button>
+    </header>
+    <div v-if="sorted.length" class="flex flex-wrap gap-2 px-3 pb-3">
+      <ProductChip v-for="p in sorted" :key="p.id" :product="p" :categories="categories" :today="today" @select="$emit('select', p)" />
+    </div>
+    <p v-else class="mx-3 mb-3 px-3 py-4 rounded-control border border-dashed border-line-strong text-sm text-ink-muted text-center">Vacío</p>
+  </section>
+</template>
