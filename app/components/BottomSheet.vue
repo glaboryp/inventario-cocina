@@ -9,13 +9,21 @@ watch(() => [props.open, dialog.value] as const, ([open, el]) => {
   else if (!open && el.open) el.close()
 }, { flush: 'post', immediate: true })
 
-const discard = () => !props.guard || confirmDiscard()
+let confirmed = false
+const discard = () => (confirmed = !props.guard || confirmDiscard())
 
 function onClick(e: MouseEvent) {
   if (e.target === dialog.value && discard()) dialog.value?.close()
 }
 function onCancel(e: Event) {
-  if (!discard()) e.preventDefault()
+  if (!e.cancelable) confirmed = false
+  else if (!discard()) e.preventDefault()
+}
+function onClose() {
+  const keep = props.open && props.guard && !confirmed
+  confirmed = false
+  if (keep) dialog.value?.showModal()
+  else emit('close')
 }
 </script>
 
@@ -24,7 +32,7 @@ function onCancel(e: Event) {
     ref="dialog"
     :aria-label="label"
     class="sheet fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none max-h-[calc(100dvh-4rem)] overflow-hidden bg-surface text-ink rounded-t-sheet shadow-sheet p-0 sm:inset-0 sm:m-auto sm:max-w-[560px] sm:max-h-[calc(100dvh-6rem)] sm:h-fit sm:rounded-sheet"
-    @close="emit('close')"
+    @close="onClose"
     @cancel="onCancel"
     @click="onClick"
   >

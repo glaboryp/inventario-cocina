@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Product } from '~~/shared/types'
 
-const { inventory } = useInventory()
+const { inventory, refresh } = useInventory()
 const today = useToday()
 const route = useRoute()
 const { loggedIn } = useUserSession()
@@ -84,5 +84,15 @@ function openProduct(p: Product) {
       <p v-else class="py-8 text-center text-ink-muted">Este congelador no tiene cajones.</p>
     </div>
     <ProductSheet :product="selected" :drawer-id="adding" @close="selected = null; adding = null" />
+  </div>
+  <div v-else class="mx-auto max-w-screen-xl px-4 py-10 text-center text-ink-muted">
+    <template v-if="!inventory">
+      <p>No se ha podido cargar el inventario.</p>
+      <button type="button" class="act mt-3 px-4" @click="refresh()">Reintentar</button>
+    </template>
+    <template v-else>
+      <p>Aún no hay congeladores.</p>
+      <NuxtLink v-if="loggedIn" to="/ajustes" class="act mt-3 px-4">Ir a Ajustes</NuxtLink>
+    </template>
   </div>
 </template>

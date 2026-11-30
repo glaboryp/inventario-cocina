@@ -173,7 +173,7 @@ onMounted(() => {
   <footer class="sticky bottom-0 bg-surface border-t border-line px-4 sm:px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
     <p v-if="error" class="mb-2 text-sm font-medium text-danger" role="alert">
       {{ error.message }}
-      <NuxtLink v-if="error.status === 401" to="/login" class="inline-flex items-center min-h-tap px-2 underline">Entrar</NuxtLink>
+      <NuxtLink v-if="error.status === 401" to="/login" target="_blank" rel="noopener" class="inline-flex items-center min-h-tap px-2 underline">Entrar (se abre en otra pestaña)</NuxtLink>
     </p>
     <p v-else-if="notice" class="mb-2 text-sm font-medium text-ink" role="status">{{ notice }}</p>
 

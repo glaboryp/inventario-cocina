@@ -46,6 +46,12 @@ pnpm import:frizor <ruta-al-export.json>
 ```
 
 - Solo funciona con la base de datos vacía; si no lo está, se niega a importar.
+- Para vaciarla antes de reimportar (borra TODO: congeladores, cajones, categorías y productos):
+
+  ```sql
+  TRUNCATE freezers, categories CASCADE;
+  ```
+
 - Fusiona "Congelador Cocina" y "COCINA" en un único congelador "Cocina".
 - Al terminar muestra el número de cajones y productos por congelador y el total.
 - Deja los ficheros de export en `data/` (ignorado por git).

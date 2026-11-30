@@ -11,7 +11,7 @@ export function useDb(): Db {
   if (!db) {
     const url = process.env.DATABASE_URL
     if (!url) throw new Error('DATABASE_URL no está definida')
-    db = drizzle(postgres(url, { prepare: false }), { schema })
+    db = drizzle(postgres(url, { prepare: false, idle_timeout: 20, max: 5 }), { schema })
   }
   return db
 }
