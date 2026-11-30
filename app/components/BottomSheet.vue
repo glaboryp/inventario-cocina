@@ -23,11 +23,13 @@ function onCancel(e: Event) {
   <dialog
     ref="dialog"
     :aria-label="label"
-    class="sheet fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none max-h-[calc(100dvh-4rem)] overflow-y-auto bg-surface text-ink rounded-t-sheet shadow-sheet p-0 sm:inset-0 sm:m-auto sm:max-w-[560px] sm:max-h-[calc(100dvh-6rem)] sm:h-fit sm:rounded-sheet"
+    class="sheet fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none max-h-[calc(100dvh-4rem)] overflow-hidden bg-surface text-ink rounded-t-sheet shadow-sheet p-0 sm:inset-0 sm:m-auto sm:max-w-[560px] sm:max-h-[calc(100dvh-6rem)] sm:h-fit sm:rounded-sheet"
     @close="emit('close')"
     @cancel="onCancel"
     @click="onClick"
   >
-    <slot v-if="open" />
+    <div class="max-h-[inherit] overflow-y-auto">
+      <slot v-if="open" />
+    </div>
   </dialog>
 </template>
