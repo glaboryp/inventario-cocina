@@ -54,8 +54,8 @@
 
 @layer components {
   .tab { @apply relative inline-flex items-center gap-2 h-12 px-3 text-base font-semibold text-ink-muted whitespace-nowrap transition-colors duration-150; }
-  .tab:hover, .tab[aria-selected="true"] { @apply text-ink; }
-  .tab[aria-selected="true"]::after { content: ""; @apply absolute left-2 right-2 bottom-0 h-[3px] rounded-t-full bg-ink; }
+  .tab:hover, .tab[aria-current] { @apply text-ink; }
+  .tab[aria-current]::after { content: ""; @apply absolute left-2 right-2 bottom-0 h-[3px] rounded-t-full bg-ink; }
   .tab-count { @apply inline-flex items-center gap-1 h-6 px-2 rounded-full bg-expired-bg text-expired text-xs font-semibold tabular-nums; }
   .fchip { @apply inline-flex items-center gap-2 h-tap px-3.5 rounded-full border border-line bg-surface text-[15px] font-medium text-ink whitespace-nowrap transition-colors duration-150; }
   .fchip:hover { @apply border-line-strong; }

@@ -1,12 +1,13 @@
 <script setup lang="ts">
-const props = defineProps<{ open: boolean }>()
+const props = defineProps<{ open: boolean; label?: string }>()
 const emit = defineEmits<{ close: [] }>()
 const dialog = ref<HTMLDialogElement>()
 
-watch(() => props.open, (open) => {
-  if (open && !dialog.value?.open) dialog.value?.showModal()
-  else if (!open && dialog.value?.open) dialog.value.close()
-}, { flush: 'post' })
+watch(() => [props.open, dialog.value] as const, ([open, el]) => {
+  if (!import.meta.client || !el) return
+  if (open && !el.open) el.showModal()
+  else if (!open && el.open) el.close()
+}, { flush: 'post', immediate: true })
 
 function onClick(e: MouseEvent) {
   if (e.target === dialog.value) dialog.value?.close()
@@ -16,6 +17,7 @@ function onClick(e: MouseEvent) {
 <template>
   <dialog
     ref="dialog"
+    :aria-label="label"
     class="sheet fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none max-h-[calc(100dvh-4rem)] overflow-y-auto bg-surface text-ink rounded-t-sheet shadow-sheet p-0 sm:inset-0 sm:m-auto sm:max-w-[560px] sm:max-h-[calc(100dvh-6rem)] sm:h-fit sm:rounded-sheet"
     @close="emit('close')"
     @click="onClick"

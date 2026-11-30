@@ -84,11 +84,11 @@ function openProduct(p: Product) {
       </div>
       <p v-else-if="categoryId" class="py-8 text-center text-ink-muted">
         Ningún producto de {{ categoryName }} en {{ freezer.name }}.
-        <button type="button" class="underline text-ink" @click="categoryId = null">Quitar filtro</button>
+        <button type="button" class="inline-flex items-center min-h-tap px-2 underline text-ink" @click="categoryId = null">Quitar filtro</button>
       </p>
       <p v-else class="py-8 text-center text-ink-muted">Este congelador no tiene cajones.</p>
     </div>
-    <BottomSheet :open="!!selected" @close="selected = null">
+    <BottomSheet :open="!!selected" :label="selected?.name" @close="selected = null">
       <ProductDetail v-if="selected" :product="selected" :categories="inventory.categories" :location="location" @close="selected = null" />
     </BottomSheet>
   </div>
