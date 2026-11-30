@@ -44,3 +44,10 @@
   ::selection { background: var(--color-focus); color: #fff; }
   :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 }
+
+@layer components {
+  .nav-link { @apply inline-flex items-center gap-2 h-tap min-w-tap justify-center px-3 rounded-control text-[15px] font-medium text-ink-muted transition-colors duration-150; }
+  .nav-link:hover { @apply bg-sunken text-ink; }
+  .nav-link-active { @apply text-ink bg-sunken; }
+  .count { @apply inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-expired-bg text-expired text-xs font-semibold tabular-nums; }
+}
