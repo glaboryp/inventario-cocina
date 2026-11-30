@@ -27,9 +27,9 @@ async function logout() {
     <NuxtRouteAnnouncer />
     <header class="bg-surface border-b border-line">
       <div class="mx-auto max-w-screen-xl flex items-center gap-1 px-2 sm:px-4 h-14">
-        <NuxtLink to="/" class="flex items-center gap-2 px-2 h-tap rounded-control text-ink">
+        <NuxtLink to="/" class="flex min-w-0 items-center gap-2 px-2 h-tap rounded-control text-ink" aria-label="Congeladores">
           <svg class="size-7 shrink-0" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="2.5" width="22" height="23" rx="4" fill="none" stroke="currentColor" stroke-width="2" /><path d="M3 10.5h22M3 18h22" stroke="currentColor" stroke-width="2" /><path d="M11 6.5h6M11 14.25h6M11 21.75h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-          <span class="text-lg font-semibold tracking-tight">Congeladores</span>
+          <span class="truncate text-lg font-semibold tracking-tight max-[339px]:hidden">Congeladores</span>
         </NuxtLink>
         <span class="flex-1" />
         <NuxtLink to="/" class="nav-link hidden md:inline-flex" exact-active-class="nav-link-active">Inventario</NuxtLink>

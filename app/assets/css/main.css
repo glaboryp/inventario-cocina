@@ -46,7 +46,7 @@
 }
 
 @layer components {
-  .nav-link { @apply inline-flex items-center gap-2 h-tap min-w-tap justify-center px-3 rounded-control text-[15px] font-medium text-ink-muted transition-colors duration-150; }
+  .nav-link { @apply inline-flex shrink-0 items-center gap-2 h-tap min-w-tap justify-center px-3 rounded-control text-[15px] font-medium text-ink-muted transition-colors duration-150; }
   .nav-link:hover { @apply bg-sunken text-ink; }
   .nav-link-active { @apply text-ink bg-sunken; }
   .count { @apply inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-expired-bg text-expired text-xs font-semibold tabular-nums; }
@@ -77,6 +77,8 @@
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .field { @apply block w-full h-tap-lg px-3.5 rounded-control border border-control bg-surface text-base text-ink; }
+  .field[type="date"] { @apply px-2.5; }
+  .field[type="date"]::-webkit-calendar-picker-indicator { margin-inline-start: 2px; }
   .label { @apply block mb-1.5 text-sm font-medium text-ink-muted; }
 }
 
