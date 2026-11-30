@@ -34,6 +34,11 @@ export function mapFrizorExport(json: any, options: ImportOptions): ImportPlan {
     })
   }
 
+  const freezerNames = new Set(values(json.frizors).map(f => clean(f.nom)))
+  for (const name of options.merge.flatMap(m => m.from)) {
+    if (!freezerNames.has(name)) throw new Error(`Congelador no encontrado: ${name}`)
+  }
+
   const groups: { name: string; sources: any[] }[] = []
   const merged = new Map<string, { name: string; sources: any[] }>()
   for (const f of values(json.frizors)) {
