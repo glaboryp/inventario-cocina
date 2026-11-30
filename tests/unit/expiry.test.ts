@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { addMonths, defaultExpiry, expiryStatus, todayLocal } from '../../shared/utils/expiry'
 
 const T = '2026-11-30'
@@ -16,7 +16,10 @@ describe('expiry', () => {
     expect(defaultExpiry('2026-03-12')).toBe('2027-03-12')
     expect(defaultExpiry('2028-02-29')).toBe('2029-02-28')
   })
-  it('today', () => {
-    expect(todayLocal()).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  it('today uses local components', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 10, 30, 0, 30))
+    expect(todayLocal()).toBe('2026-11-30')
+    vi.useRealTimers()
   })
 })

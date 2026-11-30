@@ -2,10 +2,11 @@
   "name": "inventario-cocina",
   "type": "module",
   "private": true,
+  "packageManager": "pnpm@12.14.0",
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
-    "test": "vitest run",
+    "test": "nuxt prepare && vitest run",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare"
