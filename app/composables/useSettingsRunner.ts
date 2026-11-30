@@ -3,6 +3,8 @@ export function useSettingsRunner() {
   const { fetch: fetchSession } = useUserSession()
   const error = ref('')
   const expired = ref(false)
+  const order = reactive<Record<string, string[]>>({})
+  const busy = reactive<Record<string, boolean>>({})
 
   async function run(method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', url: string, body?: object): Promise<boolean> {
     error.value = ''
@@ -22,5 +24,13 @@ export function useSettingsRunner() {
     }
   }
 
-  return { run, error, expired }
+  async function reorder(key: string, url: string, ids: string[], extra: object = {}) {
+    order[key] = ids
+    busy[key] = true
+    await run('PUT', url, { ...extra, ids })
+    delete order[key]
+    delete busy[key]
+  }
+
+  return { run, reorder, order, busy, error, expired }
 }

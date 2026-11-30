@@ -45,3 +45,9 @@ export function moved(ids: string[], id: string, dir: -1 | 1): string[] | null {
   ;[next[i], next[j]] = [next[j]!, next[i]!]
   return next
 }
+
+export function ordered<T extends { id: string }>(items: T[], ids?: string[]): T[] {
+  if (!ids) return items
+  const rank = (id: string) => ids.indexOf(id)
+  return [...items].sort((a, b) => rank(a.id) - rank(b.id))
+}

@@ -2,10 +2,15 @@
 import type { Category, Inventory } from '~~/shared/types'
 
 const props = defineProps<{ inventory: Inventory }>()
-const { run, error, expired } = useSettingsRunner()
+const { run, reorder, order, busy, error, expired } = useSettingsRunner()
 const draft = reactive({ name: '', color: '#4f8cff', parentId: '' })
 
-const flat = computed(() => flattenCategories(props.inventory.categories))
+const flat = computed(() => {
+  const all = flattenCategories(props.inventory.categories)
+  return ordered(all.filter(c => c.parentId === null), order.root)
+    .flatMap(r => [r, ...ordered(all.filter(c => c.parentId === r.id), order[r.id])])
+})
+const moveClass = 'transition-transform duration-200 ease-out motion-reduce:transition-none'
 const roots = computed(() => flat.value.filter(c => c.parentId === null))
 const siblings = (c: Category) => flat.value.filter(x => x.parentId === c.parentId).map(x => x.id)
 const hasChildren = (c: Category) => props.inventory.categories.some(x => x.parentId === c.id)
@@ -20,7 +25,7 @@ function patch(c: Category, p: Partial<Category>) {
 }
 function move(c: Category, dir: -1 | 1) {
   const ids = moved(siblings(c), c.id, dir)
-  if (ids) run('PUT', '/api/categories/order', { ids })
+  if (ids) reorder(c.parentId ?? 'root', '/api/categories/order', ids)
 }
 function remove(c: Category) {
   if (confirm(categoryConfirm(props.inventory, c))) run('DELETE', `/api/categories/${c.id}`)
@@ -33,9 +38,9 @@ function remove(c: Category) {
     <p v-if="error" class="mt-2 text-sm font-medium text-danger" role="alert">
       {{ error }} <NuxtLink v-if="expired" to="/login" class="underline">Entrar</NuxtLink>
     </p>
-    <ul class="mt-3 drawer p-3 space-y-2">
+    <TransitionGroup tag="ul" :move-class="moveClass" class="mt-3 drawer p-3 space-y-2">
       <li v-for="c in flat" :key="c.id" :class="c.parentId ? 'ml-6' : ''">
-        <SettingsRow :name="c.name" :label="`categoría ${c.name}`" :can-up="siblings(c).indexOf(c.id) > 0" :can-down="siblings(c).indexOf(c.id) < siblings(c).length - 1" @rename="patch(c, { name: $event })" @up="move(c, -1)" @down="move(c, 1)" @remove="remove(c)">
+        <SettingsRow :name="c.name" :label="`categoría ${c.name}`" :can-up="siblings(c).indexOf(c.id) > 0 && !busy[c.parentId ?? 'root']" :can-down="siblings(c).indexOf(c.id) < siblings(c).length - 1 && !busy[c.parentId ?? 'root']" @rename="patch(c, { name: $event })" @up="move(c, -1)" @down="move(c, 1)" @remove="remove(c)">
           <input type="color" :value="c.color" class="h-tap-lg w-tap-lg cursor-pointer rounded-control border border-control bg-surface p-1" :aria-label="`Color de ${c.name}`" @change="patch(c, { color: ($event.target as HTMLInputElement).value })">
           <select :value="c.parentId ?? ''" class="field w-auto max-w-40" :aria-label="`Categoría padre de ${c.name}`" @change="patch(c, { parentId: ($event.target as HTMLSelectElement).value || null })">
             <option value="">Principal</option>
@@ -45,7 +50,7 @@ function remove(c: Category) {
           </select>
         </SettingsRow>
       </li>
-    </ul>
+    </TransitionGroup>
     <form class="mt-3 flex flex-wrap gap-2" @submit.prevent="add">
       <input v-model="draft.name" class="field min-w-0 flex-1 basis-48" aria-label="Nueva categoría" placeholder="Nueva categoría" maxlength="120">
       <input v-model="draft.color" type="color" class="h-tap-lg w-tap-lg cursor-pointer rounded-control border border-control bg-surface p-1" aria-label="Color de la nueva categoría">

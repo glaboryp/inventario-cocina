@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoryConfirm, categoryUsage, drawerConfirm, freezerConfirm, freezerDeletion, moved } from '../../shared/utils/settings'
+import { categoryConfirm, categoryUsage, drawerConfirm, freezerConfirm, freezerDeletion, moved, ordered } from '../../shared/utils/settings'
 import type { Inventory, Product } from '../../shared/types'
 
 const p = (id: string, drawerId: string, categoryIds: string[]): Product => ({
@@ -50,5 +50,15 @@ describe('moved', () => {
     expect(moved(['a', 'b'], 'a', -1)).toBeNull()
     expect(moved(['a', 'b'], 'b', 1)).toBeNull()
     expect(moved(['a'], 'z', 1)).toBeNull()
+  })
+})
+
+describe('ordered', () => {
+  const items = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
+  it('sorts by the given ids', () => {
+    expect(ordered(items, ['c', 'a', 'b']).map(i => i.id)).toEqual(['c', 'a', 'b'])
+  })
+  it('keeps the original order without ids', () => {
+    expect(ordered(items)).toBe(items)
   })
 })
