@@ -51,9 +51,9 @@ export function formatInput(quantity: number | null): string {
   return quantity === null ? '' : String(quantity).replace('.', ',')
 }
 
-export function apiErrorMessage(status: number | undefined): string {
+export function apiErrorMessage(status: number | undefined, gone = 'Este producto ya no existe'): string {
   if (status === 401) return 'Tu sesión ha caducado. Vuelve a entrar.'
-  if (status === 404) return 'Este producto ya no existe'
+  if (status === 404) return gone
   return 'No se ha podido guardar. Revisa la conexión.'
 }
 
