@@ -8,6 +8,13 @@
       "when": 1796035339910,
       "tag": "0000_sweet_edwin_jarvis",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796039694979,
+      "tag": "0001_white_hellfire_club",
+      "breakpoints": true
     }
   ]
 }

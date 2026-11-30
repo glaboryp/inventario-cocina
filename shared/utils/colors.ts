@@ -8,9 +8,18 @@ export function flattenCategories(categories: Category[]): Category[] {
     .flatMap(root => [root, ...categories.filter(c => c.parentId === root.id).sort(byPosition)])
 }
 
-export function displayCategory(categoryIds: string[], categories: Category[]): Category | null {
-  const own = flattenCategories(categories).filter(c => categoryIds.includes(c.id))
-  return own.findLast(c => c.parentId !== null) ?? own.at(-1) ?? null
+interface Colored { categoryIds: string[]; colorCategoryId: string | null }
+
+export function displayCategory(p: Colored, categories: Category[]): Category | null {
+  const own = flattenCategories(categories).filter(c => p.categoryIds.includes(c.id))
+  return own.find(c => c.id === p.colorCategoryId) ?? own.findLast(c => c.parentId !== null) ?? own.at(-1) ?? null
+}
+
+export function dotCategories(p: Colored, categories: Category[]): Category[] {
+  const main = displayCategory(p, categories)
+  const own = flattenCategories(categories).filter(c => p.categoryIds.includes(c.id))
+  const parents = new Set(own.map(c => c.parentId))
+  return own.filter(c => c.id !== main?.id && !parents.has(c.id))
 }
 
 export function textColorFor(bg: string): '#000000' | '#ffffff' {

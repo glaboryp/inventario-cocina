@@ -23,3 +23,12 @@ export function todayLocal(): string {
   const d = new Date()
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
+
+export function formatDate(d: string | null): string {
+  return d ? d.split('-').reverse().join('/') : '—'
+}
+
+export function daysBetween(from: string, to: string): number {
+  const ms = (s: string) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))
+  return Math.round((ms(to) - ms(from)) / 86400000)
+}

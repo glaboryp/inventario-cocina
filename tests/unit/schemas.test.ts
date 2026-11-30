@@ -3,8 +3,20 @@ import { productInput, productPatch, categoryInput } from '../../shared/schemas'
 
 const base = {
   drawerId: '8f14e45f-ceea-467f-a0e6-1e4c5a7b3c11', name: 'Pollo', quantity: null, unit: null,
-  frozenAt: null, expiresAt: null, description: null, categoryIds: [],
+  frozenAt: null, expiresAt: null, description: null, categoryIds: [], colorCategoryId: null,
 }
+
+const X = '8f14e45f-ceea-467f-a0e6-1e4c5a7b3c22'
+const Y = '8f14e45f-ceea-467f-a0e6-1e4c5a7b3c33'
+
+describe('colorCategoryId', () => {
+  it('must be one of categoryIds', () => {
+    expect(productInput.safeParse({ ...base, categoryIds: [X], colorCategoryId: Y }).success).toBe(false)
+    expect(productInput.safeParse({ ...base, categoryIds: [X], colorCategoryId: X }).success).toBe(true)
+    expect(productPatch.safeParse({ categoryIds: [X], colorCategoryId: Y }).success).toBe(false)
+    expect(productPatch.safeParse({ colorCategoryId: Y }).success).toBe(true)
+  })
+})
 
 describe('productInput', () => {
   it('rejects quantity without unit', () => {

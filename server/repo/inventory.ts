@@ -11,13 +11,17 @@ export async function getInventory(db: Db): Promise<Inventory> {
     db.select().from(products),
     db.select().from(productCategories),
   ])
+  const freezerIds = new Set(fz.map(f => f.id))
+  const dw = dr.filter(d => freezerIds.has(d.freezerId))
+  const drawerIds = new Set(dw.map(d => d.id))
   const byProduct = new Map<string, string[]>()
   for (const l of links) byProduct.set(l.productId, [...(byProduct.get(l.productId) ?? []), l.categoryId])
   return {
     freezers: fz,
-    drawers: dr,
+    drawers: dw,
     categories: cat,
     products: prod
+      .filter(p => drawerIds.has(p.drawerId))
       .map(p => ({
         id: p.id,
         drawerId: p.drawerId,
@@ -28,6 +32,7 @@ export async function getInventory(db: Db): Promise<Inventory> {
         expiresAt: p.expiresAt,
         description: p.description,
         categoryIds: byProduct.get(p.id) ?? [],
+        colorCategoryId: p.colorCategoryId,
       }))
       .sort((a, b) => a.name.localeCompare(b.name, 'es')),
   }

@@ -32,6 +32,7 @@ export const products = pgTable('products', {
   frozenAt: date('frozen_at', { mode: 'string' }),
   expiresAt: date('expires_at', { mode: 'string' }),
   description: text(),
+  colorCategoryId: uuid('color_category_id').references(() => categories.id, { onDelete: 'set null' }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
 })
