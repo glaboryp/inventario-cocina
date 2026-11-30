@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
-const uuid = z.string().uuid()
+const uuid = z.uuid()
 const name = z.string().trim().min(1).max(120)
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+const date = z.iso.date()
 
 const productBase = z.object({
   drawerId: uuid,

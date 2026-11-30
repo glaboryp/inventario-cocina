@@ -4,5 +4,5 @@ import { updateProduct } from '../../repo/products'
 export default defineEventHandler(async (event) => {
   const id = routeId(event)
   const patch = await readValidatedBody(event, productPatch.parse)
-  return orFound(await updateProduct(useDb(), id, patch))
+  return orFound(await mapDbErrors(updateProduct(useDb(), id, patch)))
 })

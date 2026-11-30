@@ -14,6 +14,11 @@ describe('productInput', () => {
     expect(productInput.safeParse({ ...base, quantity: 2.5, unit: 'unidades' }).success).toBe(false)
     expect(productInput.safeParse({ ...base, quantity: 2.5, unit: 'litros' }).success).toBe(true)
   })
+  it('rejects impossible calendar dates', () => {
+    expect(productInput.safeParse({ ...base, frozenAt: '2026-13-45' }).success).toBe(false)
+    expect(productInput.safeParse({ ...base, expiresAt: '2027-02-30' }).success).toBe(false)
+    expect(productInput.safeParse({ ...base, frozenAt: '2026-11-30' }).success).toBe(true)
+  })
   it('rejects blank names', () => {
     expect(productInput.safeParse({ ...base, name: '   ' }).success).toBe(false)
   })

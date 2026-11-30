@@ -4,8 +4,9 @@ import { createTestDb } from '../helpers/db'
 import { getInventory } from '../../server/repo/inventory'
 import { createFreezer } from '../../server/repo/freezers'
 import { createDrawer, deleteDrawer } from '../../server/repo/drawers'
-import { createCategory, deleteCategory } from '../../server/repo/categories'
+import { createCategory, updateCategory, deleteCategory, InvalidParent } from '../../server/repo/categories'
 import { createProduct, updateProduct } from '../../server/repo/products'
+import { isForeignKeyViolation } from '../../server/utils/route'
 import { reorder } from '../../server/repo/order'
 import { drawers } from '../../server/db/schema'
 import type { Db } from '../../server/utils/db'
@@ -82,5 +83,28 @@ describe('write repo', () => {
     expect(inv.drawers.find(d => d.id === foreign.id)!.position).toBe(0)
     await reorder(db, 'freezers', [f2.id, f1.id])
     expect((await getInventory(db)).freezers.map(f => f.name)).toEqual(['F2', 'F1'])
+  })
+
+  it('maps a foreign key violation when the target drawer no longer exists', async () => {
+    const fz = await createFreezer(db, { name: 'F1' })
+    const dr = await createDrawer(db, { freezerId: fz.id, name: 'C1' })
+    await deleteDrawer(db, dr.id)
+    const err = await createProduct(db, { ...empty, drawerId: dr.id, name: 'X' }).catch(e => e)
+    expect(isForeignKeyViolation(err)).toBe(true)
+    expect(isForeignKeyViolation(new Error('other'))).toBe(false)
+  })
+
+  it('keeps categories at two levels', async () => {
+    const root = await createCategory(db, { name: 'R', color: '#000000', parentId: null })
+    const other = await createCategory(db, { name: 'O', color: '#000000', parentId: null })
+    const child = await createCategory(db, { name: 'C', color: '#000000', parentId: root.id })
+    const missing = '00000000-0000-4000-8000-000000000000'
+    await expect(createCategory(db, { name: 'G', color: '#000000', parentId: child.id })).rejects.toBeInstanceOf(InvalidParent)
+    await expect(createCategory(db, { name: 'G', color: '#000000', parentId: missing })).rejects.toBeInstanceOf(InvalidParent)
+    await expect(updateCategory(db, root.id, { name: 'R', color: '#000000', parentId: root.id })).rejects.toBeInstanceOf(InvalidParent)
+    await expect(updateCategory(db, root.id, { name: 'R', color: '#000000', parentId: other.id })).rejects.toBeInstanceOf(InvalidParent)
+    await expect(updateCategory(db, other.id, { name: 'O', color: '#000000', parentId: child.id })).rejects.toBeInstanceOf(InvalidParent)
+    expect(await updateCategory(db, child.id, { name: 'C', color: '#000000', parentId: other.id })).toMatchObject({ parentId: other.id })
+    expect(await updateCategory(db, child.id, { name: 'C', color: '#000000', parentId: null })).toMatchObject({ parentId: null })
   })
 })

@@ -20,5 +20,3 @@ export async function updateDrawer(db: Db, id: string, patch: z.infer<typeof dra
 export async function deleteDrawer(db: Db, id: string): Promise<boolean> {
   return (await db.delete(drawers).where(eq(drawers.id, id)).returning({ id: drawers.id })).length > 0
 }
-
-export { and }
