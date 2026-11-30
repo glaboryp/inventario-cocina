@@ -29,7 +29,9 @@ describe('auth', () => {
   it('contraseña correcta → 204 y la cookie pasa el guard', async () => {
     const res = await send('POST', '/api/login', { body: JSON.stringify({ password: 'test-pass' }) })
     expect(res.status).toBe(204)
-    const cookie = res.headers.get('set-cookie')!.split(';')[0]
+    const setCookie = res.headers.get('set-cookie')!
+    expect(setCookie).toContain('Max-Age=31536000')
+    const cookie = setCookie.split(';')[0]
     expect((await send('POST', '/api/products', { headers: { cookie } })).status).not.toBe(401)
   })
 })
