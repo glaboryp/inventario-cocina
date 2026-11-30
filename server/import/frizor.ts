@@ -6,6 +6,8 @@ export interface ImportPlan { freezers: Freezer[]; drawers: Drawer[]; categories
 export interface ImportOptions { merge: { name: string; from: string[] }[] }
 
 const clean = (s: unknown) => decodeHTML(String(s ?? '')).trim()
+const sentenceCase = (s: string) => { const l = s.toLocaleLowerCase('es'); return l.charAt(0).toLocaleUpperCase('es') + l.slice(1) }
+const drawerName = (s: string) => sentenceCase(s.replace(/^#\d+\s*/, ''))
 const values = (o: unknown): any[] => (o && typeof o === 'object' ? Object.values(o) : [])
 
 function quantity(p: any): Pick<Product, 'quantity' | 'unit'> {
@@ -51,16 +53,18 @@ export function mapFrizorExport(json: any, options: ImportOptions): ImportPlan {
   }
 
   groups.forEach((g, position) => {
-    const freezer: Freezer = { id: crypto.randomUUID(), name: g.name, position }
+    const freezer: Freezer = { id: crypto.randomUUID(), name: sentenceCase(g.name), position }
     plan.freezers.push(freezer)
     let drawerPosition = 0
+    const freezerDrawers: Drawer[] = []
     for (const src of g.sources) {
       for (const d of values(src.tiroirs)) {
-        const name = clean(d.nom)
+        const raw = clean(d.nom)
         const products = values(d.contenu)
-        if (!products.length && /^#\d+$/.test(name)) continue
-        const drawer: Drawer = { id: crypto.randomUUID(), freezerId: freezer.id, name, position: drawerPosition++ }
+        if (!products.length && /^#\d+$/.test(raw)) continue
+        const drawer: Drawer = { id: crypto.randomUUID(), freezerId: freezer.id, name: drawerName(raw), position: drawerPosition++ }
         plan.drawers.push(drawer)
+        freezerDrawers.push(drawer)
         for (const p of products) {
           const frozenAt: string | null = p.datec ?? null
           const ids = [...new Set<string>([...(p.cat1 ?? []), ...(p.cat2 ?? [])].map(String))]
@@ -78,6 +82,8 @@ export function mapFrizorExport(json: any, options: ImportOptions): ImportPlan {
         }
       }
     }
+    const counts = Map.groupBy(freezerDrawers, d => d.name)
+    for (const same of counts.values()) if (same.length > 1) same.forEach((d, i) => { d.name = `${d.name} ${i + 1}` })
   })
   return plan
 }
