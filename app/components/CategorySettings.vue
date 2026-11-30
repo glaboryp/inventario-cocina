@@ -38,8 +38,8 @@ function remove(c: Category) {
     <p v-if="error" class="mt-2 text-sm font-medium text-danger" role="alert">
       {{ error }} <NuxtLink v-if="expired" to="/login" class="underline">Entrar</NuxtLink>
     </p>
-    <TransitionGroup tag="ul" :move-class="moveClass" class="mt-3 drawer p-3 space-y-2">
-      <li v-for="c in flat" :key="c.id" :class="c.parentId ? 'ml-6' : ''">
+    <TransitionGroup tag="ul" :move-class="moveClass" class="mt-3 drawer px-3 divide-y divide-line">
+      <li v-for="c in flat" :key="c.id" class="py-3" :class="c.parentId ? 'pl-6' : ''">
         <SettingsRow :name="c.name" :label="`categoría ${c.name}`" :can-up="siblings(c).indexOf(c.id) > 0 && !busy[c.parentId ?? 'root']" :can-down="siblings(c).indexOf(c.id) < siblings(c).length - 1 && !busy[c.parentId ?? 'root']" @rename="patch(c, { name: $event })" @up="move(c, -1)" @down="move(c, 1)" @remove="remove(c)">
           <input type="color" :value="c.color" class="h-tap-lg w-tap-lg cursor-pointer rounded-control border border-control bg-surface p-1" :aria-label="`Color de ${c.name}`" @change="patch(c, { color: ($event.target as HTMLInputElement).value })">
           <select :value="c.parentId ?? ''" class="field w-auto max-w-40" :aria-label="`Categoría padre de ${c.name}`" @change="patch(c, { parentId: ($event.target as HTMLSelectElement).value || null })">
