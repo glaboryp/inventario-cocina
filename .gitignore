@@ -25,3 +25,6 @@ logs
 
 data/
 .superpowers/
+.vercel
+.env*
+!.env.example
