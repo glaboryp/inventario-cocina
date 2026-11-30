@@ -15,7 +15,7 @@
 - Gestor de paquetes: **pnpm**.
 - UI solo en **español**. Sin código de i18n.
 - **Sin comentarios en el código** salvo un "por qué" imprescindible de una línea.
-- **Un commit por tarea** en la rama `feat/inventario-congeladores`, sin pedir confirmación (autorizado por la usuaria). Conventional Commits en inglés, modo imperativo, primera línea ≤ 72 caracteres, **sin `Co-authored-by`** y sin mencionar el plan, la spec ni números de tarea. Cada "Checkpoint" = `pnpm test` en verde + commit. Nunca `git push`. Nunca commitear `.env` ni `data/`.
+- **Un commit por tarea** en la rama `feat/inventario-congeladores`, sin pedir confirmación (autorizado por la usuaria). Conventional Commits en inglés, modo imperativo, primera línea ≤ 72 caracteres, **sin `Co-authored-by`** y sin mencionar el plan, la spec ni números de tarea. Cada "Checkpoint" = `pnpm test` en verde + commit + `git push` de la rama (autorizado). Nunca push a `main` sin que lo pida la usuaria. Nunca commitear `.env` ni `data/`.
 - Unidades: `unidades` | `g` | `porciones` | `litros`. Peso guardado en gramos.
 - Botones de cantidad: unidades y porciones `−10 −1 +1 +10`; gramos `−100 −10 +10 +100`; litros `−1 −0,5 +0,5 +1`. Solo litros admite decimales.
 - Peso mostrado en kg a partir de 1000 g ("2,2 kg"); por debajo "500 g".
