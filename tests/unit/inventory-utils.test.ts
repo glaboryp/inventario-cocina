@@ -3,7 +3,7 @@ import { expiringProducts, locationOf, placeLabel, searchProducts } from '../../
 import type { Inventory, Product } from '../../shared/types'
 
 const p = (id: string, name: string, expiresAt: string | null, drawerId = 'd1'): Product => ({
-  id, drawerId, name, quantity: null, unit: null, frozenAt: null, expiresAt, description: null, categoryIds: [],
+  id, drawerId, name, quantity: null, unit: null, frozenAt: null, expiresAt, description: null, categoryIds: [], colorCategoryId: null,
 })
 
 const inv: Inventory = {

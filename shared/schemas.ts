@@ -13,9 +13,11 @@ const productBase = z.object({
   expiresAt: date.nullable(),
   description: z.string().max(2000).nullable(),
   categoryIds: z.array(uuid).max(10),
+  colorCategoryId: uuid.nullable(),
 })
 
-const quantityUnit = (v: { quantity?: number | null, unit?: string | null }, ctx: z.RefinementCtx) => {
+const quantityUnit = (v: { quantity?: number | null, unit?: string | null, categoryIds?: string[], colorCategoryId?: string | null }, ctx: z.RefinementCtx) => {
+  if (v.colorCategoryId && v.categoryIds && !v.categoryIds.includes(v.colorCategoryId)) ctx.addIssue({ code: 'custom', path: ['colorCategoryId'], message: 'El color debe ser de una categoría del producto' })
   if (v.quantity === undefined || v.unit === undefined || v.quantity === null) return
   if (v.unit === null) ctx.addIssue({ code: 'custom', path: ['unit'], message: 'La unidad es obligatoria si hay cantidad' })
   else if (v.unit !== 'litros' && !Number.isInteger(v.quantity)) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'La cantidad debe ser entera' })

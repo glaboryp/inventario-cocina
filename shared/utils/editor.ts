@@ -11,6 +11,7 @@ export interface ProductForm {
   expiresAt: string | null
   description: string | null
   categoryIds: string[]
+  colorCategoryId: string | null
 }
 
 export function toggleCategory(ids: string[], id: string, categories: Category[]): string[] {
@@ -21,6 +22,17 @@ export function toggleCategory(ids: string[], id: string, categories: Category[]
     return ids.filter(i => i !== id && !children.includes(i))
   }
   return cat.parentId && !ids.includes(cat.parentId) ? [...ids, cat.parentId, id] : [...ids, id]
+}
+
+export function toggleColored(form: { categoryIds: string[]; colorCategoryId: string | null }, id: string, categories: Category[]) {
+  const categoryIds = toggleCategory(form.categoryIds, id, categories)
+  let color = form.colorCategoryId
+  if (categoryIds.includes(id)) {
+    const parentId = categories.find(c => c.id === id)?.parentId
+    if (color === null || color === parentId) color = id
+  }
+  else if (color === null || !categoryIds.includes(color)) color = categoryIds[0] ?? null
+  return { categoryIds, colorCategoryId: color }
 }
 
 export function nextExpiry(prevFrozenAt: string | null, expiresAt: string | null, frozenAt: string | null): string | null {

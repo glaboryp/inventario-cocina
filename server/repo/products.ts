@@ -22,6 +22,7 @@ async function getProduct(db: Db, id: string): Promise<Product | null> {
     expiresAt: p.expiresAt,
     description: p.description,
     categoryIds: links.map(l => l.categoryId),
+    colorCategoryId: p.colorCategoryId,
   }
 }
 
@@ -41,6 +42,10 @@ export async function createProduct(db: Db, input: Input): Promise<Product> {
 export async function updateProduct(db: Db, id: string, patch: Patch): Promise<Product | null> {
   const { categoryIds, ...fields } = patch
   const found = await db.transaction(async (tx) => {
+    if (categoryIds && fields.colorCategoryId === undefined) {
+      const [cur] = await tx.select({ c: products.colorCategoryId }).from(products).where(eq(products.id, id))
+      if (cur?.c && !categoryIds.includes(cur.c)) fields.colorCategoryId = null
+    }
     const rows = await tx.update(products).set({ ...fields, updatedAt: new Date() }).where(eq(products.id, id)).returning({ id: products.id })
     if (!rows.length) return false
     if (categoryIds) {

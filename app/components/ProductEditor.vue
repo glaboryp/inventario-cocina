@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftRight, Copy, Trash2, X } from 'lucide-vue-next'
+import { ArrowLeftRight, Check, Copy, Trash2, X } from 'lucide-vue-next'
 import type { Product } from '~~/shared/types'
 
 const props = defineProps<{ product: Product | null; drawerId: string | null; location: string }>()
@@ -12,9 +12,9 @@ const categories = computed(() => inventory.value?.categories ?? [])
 
 const blank = (): ProductForm => {
   const frozenAt = todayLocal()
-  return { drawerId: props.drawerId!, name: '', quantity: null, unit: 'unidades', frozenAt, expiresAt: defaultExpiry(frozenAt), description: null, categoryIds: [] }
+  return { drawerId: props.drawerId!, name: '', quantity: null, unit: 'unidades', frozenAt, expiresAt: defaultExpiry(frozenAt), description: null, categoryIds: [], colorCategoryId: null }
 }
-const toForm = (p: Product): ProductForm => ({ drawerId: p.drawerId, name: p.name, quantity: p.quantity, unit: p.unit, frozenAt: p.frozenAt, expiresAt: p.expiresAt, description: p.description, categoryIds: [...p.categoryIds] })
+const toForm = (p: Product): ProductForm => ({ drawerId: p.drawerId, name: p.name, quantity: p.quantity, unit: p.unit, frozenAt: p.frozenAt, expiresAt: p.expiresAt, description: p.description, categoryIds: [...p.categoryIds], colorCategoryId: displayCategory(p, categories.value)?.id ?? null })
 
 const form = reactive<ProductForm>(props.product ? toForm(props.product) : blank())
 const initial = JSON.stringify(form)
@@ -29,7 +29,8 @@ watch(mode, () => { notice.value = '' })
 watch(() => form.quantity, () => { if (mode.value === 'zero') mode.value = 'edit' })
 const qtyInput = ref<HTMLElement>()
 
-const main = computed(() => displayCategory(form.categoryIds, categories.value))
+const own = computed(() => flattenCategories(categories.value).filter(c => form.categoryIds.includes(c.id)))
+const main = computed(() => displayCategory(form, categories.value))
 const status = computed(() => (form.expiresAt && import.meta.client ? expiryStatus(form.expiresAt, todayLocal()) : null))
 const nameInput = computed({ get: () => form.name, set: v => (form.name = v) })
 
@@ -45,6 +46,7 @@ function onNotFound(fallback: string) {
   const r = resolveNotFound(inventory.value, { productId: props.product?.id ?? null, drawerId: form.drawerId, categoryIds: form.categoryIds })
   if (r.kind === 'stale') {
     form.categoryIds = r.categoryIds
+    if (form.colorCategoryId && !r.categoryIds.includes(form.colorCategoryId)) form.colorCategoryId = r.categoryIds[0] ?? null
     error.value = { message: 'El cajón o una categoría ya no existe. Revisa y vuelve a guardar.' }
     return
   }
@@ -150,8 +152,15 @@ onMounted(() => {
     </div>
     <fieldset>
       <legend class="label">Categorías</legend>
-      <CategoryPicker v-model="form.categoryIds" :categories="categories" />
-      <p v-if="main" class="mt-2 text-sm text-ink-muted">El color del producto es el de <span class="font-medium text-ink">{{ main.name }}</span>.</p>
+      <CategoryPicker :model-value="form.categoryIds" :categories="categories" @toggle="Object.assign(form, toggleColored(form, $event, categories))" />
+      <div v-if="own.length > 1" role="radiogroup" aria-label="Color del producto" class="mt-3 flex flex-wrap items-center gap-2">
+        <span class="w-full text-sm text-ink-muted">Color del producto:</span>
+        <button v-for="c in own" :key="c.id" type="button" role="radio" :aria-checked="main?.id === c.id" :class="main?.id === c.id ? 'chip font-semibold' : 'fchip rounded-chip! h-tap'" :style="main?.id === c.id ? { '--chip-bg': c.color, '--chip-fg': textColorFor(c.color) } : undefined" @click="form.colorCategoryId = c.id">
+          <Check v-if="main?.id === c.id" class="size-4 shrink-0" :stroke-width="1.75" aria-hidden="true" />
+          <span v-else class="swatch" :style="{ background: c.color }" />{{ c.name }}
+        </button>
+      </div>
+      <p v-else-if="main" class="mt-2 text-sm text-ink-muted">El color del producto es el de <span class="font-medium text-ink">{{ main.name }}</span>.</p>
     </fieldset>
     <div>
       <label class="label" for="ed-desc">Descripción</label>

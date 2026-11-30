@@ -11,7 +11,7 @@ import { reorder } from '../../server/repo/order'
 import { drawers } from '../../server/db/schema'
 import type { Db } from '../../server/utils/db'
 
-const empty = { quantity: null, unit: null, frozenAt: null, expiresAt: null, description: null, categoryIds: [] }
+const empty = { quantity: null, unit: null, frozenAt: null, expiresAt: null, description: null, categoryIds: [], colorCategoryId: null }
 let db: Db
 beforeEach(async () => { db = await createTestDb() })
 
@@ -25,6 +25,17 @@ describe('write repo', () => {
     const inv = await getInventory(db)
     expect(inv.products).toEqual([p])
     expect([...p.categoryIds].sort()).toEqual([a.id, b.id].sort())
+  })
+
+  it('stores colorCategoryId and clears it when categories change', async () => {
+    const fz = await createFreezer(db, { name: 'F1' })
+    const dr = await createDrawer(db, { freezerId: fz.id, name: 'C1' })
+    const a = await createCategory(db, { name: 'Carnes', color: '#ff0000', parentId: null })
+    const b = await createCategory(db, { name: 'Fritos', color: '#aa0000', parentId: null })
+    const p = await createProduct(db, { ...empty, drawerId: dr.id, name: 'Lomo', categoryIds: [a.id, b.id], colorCategoryId: b.id })
+    expect((await getInventory(db)).products[0]!.colorCategoryId).toBe(b.id)
+    expect((await updateProduct(db, p.id, { categoryIds: [a.id, b.id] }))!.colorCategoryId).toBe(b.id)
+    expect((await updateProduct(db, p.id, { categoryIds: [a.id] }))!.colorCategoryId).toBeNull()
   })
 
   it('assigns position as max + 1 among siblings', async () => {
@@ -65,11 +76,11 @@ describe('write repo', () => {
     const carnes = await createCategory(db, { name: 'Carnes', color: '#ff0000', parentId: null })
     const cerdo = await createCategory(db, { name: 'Cerdo', color: '#aa0000', parentId: carnes.id })
     const other = await createCategory(db, { name: 'Otro', color: '#00ff00', parentId: null })
-    const p = await createProduct(db, { ...empty, drawerId: dr.id, name: 'Lomo', categoryIds: [carnes.id, cerdo.id, other.id] })
+    const p = await createProduct(db, { ...empty, drawerId: dr.id, name: 'Lomo', categoryIds: [carnes.id, cerdo.id, other.id], colorCategoryId: cerdo.id })
     await deleteCategory(db, carnes.id)
     const inv = await getInventory(db)
     expect(inv.categories.map(c => c.id)).toEqual([other.id])
-    expect(inv.products).toEqual([{ ...p, categoryIds: [other.id] }])
+    expect(inv.products).toEqual([{ ...p, categoryIds: [other.id], colorCategoryId: null }])
   })
 
   it('reorder sets positions to the given order and scopes drawers', async () => {

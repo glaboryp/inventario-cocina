@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { apiErrorMessage, formatInput, nextExpiry, parseQuantity, resolveNotFound, toggleCategory, validateForm } from '../../shared/utils/editor'
+import { apiErrorMessage, formatInput, nextExpiry, parseQuantity, resolveNotFound, toggleCategory, toggleColored, validateForm } from '../../shared/utils/editor'
 import type { Category, Inventory } from '../../shared/types'
 
 const A = '00000000-0000-4000-8000-00000000000a'
@@ -19,6 +19,28 @@ describe('toggleCategory', () => {
   it('removes subcategories with their parent', () => {
     expect(toggleCategory([A, B, C], A, cats)).toEqual([C])
     expect(toggleCategory([A, B], B, cats)).toEqual([A])
+  })
+})
+
+describe('toggleColored', () => {
+  const D = '00000000-0000-4000-8000-00000000000d'
+  const all = [...cats, { id: D, name: 'Fritos', color: '#aaaaaa', parentId: null, position: 3 }]
+  const t = (categoryIds: string[], colorCategoryId: string | null, id: string) => toggleColored({ categoryIds, colorCategoryId }, id, all)
+  it('defaults to the first marked', () => {
+    expect(t([], null, C)).toEqual({ categoryIds: [C], colorCategoryId: C })
+    expect(t([C], C, D)).toEqual({ categoryIds: [C, D], colorCategoryId: C })
+  })
+  it('refines to a subcategory of the main one', () => {
+    expect(t([A], A, B)).toEqual({ categoryIds: [A, B], colorCategoryId: B })
+    expect(t([], null, B)).toEqual({ categoryIds: [A, B], colorCategoryId: B })
+  })
+  it('moves to the first remaining when the main is unmarked', () => {
+    expect(t([C, D], C, C)).toEqual({ categoryIds: [D], colorCategoryId: D })
+    expect(t([C, D], D, D)).toEqual({ categoryIds: [C], colorCategoryId: C })
+    expect(t([C], C, C)).toEqual({ categoryIds: [], colorCategoryId: null })
+  })
+  it('moves on when the parent of the main is unmarked', () => {
+    expect(t([D, A, B], B, A)).toEqual({ categoryIds: [D], colorCategoryId: D })
   })
 })
 
@@ -65,7 +87,7 @@ describe('apiErrorMessage', () => {
 })
 
 describe('validateForm', () => {
-  const base = { drawerId: A, name: ' Pan ', quantity: 2, unit: 'unidades' as const, frozenAt: null, expiresAt: null, description: null, categoryIds: [] }
+  const base = { drawerId: A, name: ' Pan ', quantity: 2, unit: 'unidades' as const, frozenAt: null, expiresAt: null, description: null, categoryIds: [], colorCategoryId: null }
   it('trims and accepts', () => {
     expect(validateForm(base)).toEqual({ data: { ...base, name: 'Pan' } })
   })
@@ -77,7 +99,7 @@ describe('validateForm', () => {
 
 describe('validateForm messages', () => {
   it('uses a Spanish fallback for schema issues', () => {
-    const r = validateForm({ drawerId: 'x', name: 'Pan', quantity: 1, unit: 'unidades', frozenAt: null, expiresAt: null, description: null, categoryIds: [] })
+    const r = validateForm({ drawerId: 'x', name: 'Pan', quantity: 1, unit: 'unidades', frozenAt: null, expiresAt: null, description: null, categoryIds: [], colorCategoryId: null })
     expect(r).toEqual({ error: 'Revisa los datos del producto.' })
   })
 })
@@ -85,16 +107,16 @@ describe('validateForm messages', () => {
 describe('resolveNotFound', () => {
   const inv = (over: Partial<Inventory>): Inventory => ({
     freezers: [], drawers: [{ id: 'd1', freezerId: 'f', name: 'D', position: 0 }], categories: [cats[0]!],
-    products: [{ id: 'p1', drawerId: 'd1', name: 'P', quantity: 1, unit: 'unidades', frozenAt: null, expiresAt: null, description: null, categoryIds: [] }], ...over,
+    products: [{ id: 'p1', drawerId: 'd1', name: 'P', quantity: 1, unit: 'unidades', frozenAt: null, expiresAt: null, description: null, categoryIds: [], colorCategoryId: null }], ...over,
   })
   it('product really gone', () => {
-    expect(resolveNotFound(inv({ products: [] }), { productId: 'p1', drawerId: 'd1', categoryIds: [] })).toEqual({ kind: 'productGone' })
+    expect(resolveNotFound(inv({ products: [] }), { productId: 'p1', drawerId: 'd1', categoryIds: [], colorCategoryId: null })).toEqual({ kind: 'productGone' })
   })
   it('editing with a deleted category keeps the product and prunes categories', () => {
     expect(resolveNotFound(inv({}), { productId: 'p1', drawerId: 'd1', categoryIds: [A, B] })).toEqual({ kind: 'stale', categoryIds: [A] })
   })
   it('creating or copying into a deleted drawer', () => {
-    expect(resolveNotFound(inv({ drawers: [] }), { productId: null, drawerId: 'd1', categoryIds: [] })).toEqual({ kind: 'drawerGone' })
-    expect(resolveNotFound(inv({ drawers: [] }), { productId: 'p1', drawerId: 'd1', categoryIds: [] })).toEqual({ kind: 'drawerGone' })
+    expect(resolveNotFound(inv({ drawers: [] }), { productId: null, drawerId: 'd1', categoryIds: [], colorCategoryId: null })).toEqual({ kind: 'drawerGone' })
+    expect(resolveNotFound(inv({ drawers: [] }), { productId: 'p1', drawerId: 'd1', categoryIds: [], colorCategoryId: null })).toEqual({ kind: 'drawerGone' })
   })
 })

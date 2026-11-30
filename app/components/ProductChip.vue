@@ -6,10 +6,10 @@ const props = defineProps<{ product: Product; categories: Category[]; today: str
 defineEmits<{ select: [] }>()
 
 const own = computed(() => flattenCategories(props.categories).filter(c => props.product.categoryIds.includes(c.id)))
-const main = computed(() => displayCategory(props.product.categoryIds, props.categories))
+const main = computed(() => displayCategory(props.product, props.categories))
 const bg = computed(() => main.value?.color ?? null)
 const fg = computed(() => (bg.value ? textColorFor(bg.value) : null))
-const dots = computed(() => own.value.filter(c => c.id !== main.value?.id))
+const dots = computed(() => dotCategories(props.product, props.categories))
 const qty = computed(() => formatQuantity(props.product.quantity, props.product.unit))
 const status = computed(() => (props.today ? expiryStatus(props.product.expiresAt, props.today) : null))
 </script>

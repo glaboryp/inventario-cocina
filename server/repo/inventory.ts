@@ -28,6 +28,7 @@ export async function getInventory(db: Db): Promise<Inventory> {
         expiresAt: p.expiresAt,
         description: p.description,
         categoryIds: byProduct.get(p.id) ?? [],
+        colorCategoryId: p.colorCategoryId,
       }))
       .sort((a, b) => a.name.localeCompare(b.name, 'es')),
   }

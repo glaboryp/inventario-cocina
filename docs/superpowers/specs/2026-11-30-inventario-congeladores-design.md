@@ -58,8 +58,8 @@ Queremos una web propia (no app nativa), mobile-first pero usable en tablet y PC
 - **Congelador**: nombre libre (puede ser un congelador o una nevera; no se distingue el tipo), orden.
 - **Cajón**: congelador, nombre libre (p. ej. "Verdura", "Europastry"), orden manual. Sin número automático.
 - **Categoría**: nombre, color de fondo, categoría padre opcional (subcategorías, p. ej. Carnes → Cerdo, Vaca, Aves de corral, Otras carnes), orden. Cada subcategoría tiene su propio color.
-- **Producto**: cajón, nombre (obligatorio), cantidad (número, opcional), unidad (`unidades` | `g` | `porciones` | `litros`, obligatoria si hay cantidad), fecha de congelación (opcional), fecha de caducidad (opcional), descripción (opcional), **una o varias categorías** (relación N:M, puede incluir subcategorías).
-  - **Color con el que se pinta el producto** (*decisión propia, igual que Frizor*): el de su subcategoría si tiene; si no, el de su última categoría en el orden de categorías (p. ej. "Bolsa berenjenas fritas" = Fritos + Verdura → verde). Las demás categorías se muestran como puntitos.
+- **Producto**: cajón, nombre (obligatorio), cantidad (número, opcional), unidad (`unidades` | `g` | `porciones` | `litros`, obligatoria si hay cantidad), fecha de congelación (opcional), fecha de caducidad (opcional), descripción (opcional), **una o varias categorías** (relación N:M, puede incluir subcategorías), **categoría de color** (`colorCategoryId`, opcional, una de sus categorías; se pone a null si se borra esa categoría).
+  - **Color con el que se pinta el producto** (*decisión propia, igual que Frizor*): el de su categoría de color si está definida y el producto la tiene; si no, el de su subcategoría si tiene; si no, el de su última categoría en el orden de categorías (p. ej. "Bolsa berenjenas fritas" = Fritos + Verdura → verde). En el editor, por defecto es la primera categoría marcada (refinada a una subcategoría suya si se marca después) y se puede cambiar. Las demás categorías se muestran como puntitos, salvo las que son padre de otra categoría del producto (Carnes > Cerdo → solo el color de Cerdo, sin punto de Carnes).
 
 ## Comportamiento
 

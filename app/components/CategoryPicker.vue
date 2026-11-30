@@ -3,12 +3,12 @@ import { Check } from 'lucide-vue-next'
 import type { Category } from '~~/shared/types'
 
 const props = defineProps<{ categories: Category[]; modelValue: string[] }>()
-const emit = defineEmits<{ 'update:modelValue': [ids: string[]] }>()
+const emit = defineEmits<{ toggle: [id: string] }>()
 
 const roots = computed(() => props.categories.filter(c => c.parentId === null).sort((a, b) => a.position - b.position))
 const childrenOf = (id: string) => props.categories.filter(c => c.parentId === id).sort((a, b) => a.position - b.position)
 const on = (id: string) => props.modelValue.includes(id)
-const toggle = (id: string) => emit('update:modelValue', toggleCategory(props.modelValue, id, props.categories))
+const toggle = (id: string) => emit('toggle', id)
 const style = (c: Category) => ({ '--chip-bg': c.color, '--chip-fg': textColorFor(c.color) })
 </script>
 

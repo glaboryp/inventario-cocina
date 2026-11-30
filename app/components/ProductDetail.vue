@@ -5,7 +5,7 @@ import type { Category, Product } from '~~/shared/types'
 const props = defineProps<{ product: Product; categories: Category[]; location: string }>()
 defineEmits<{ close: [] }>()
 
-const main = computed(() => displayCategory(props.product.categoryIds, props.categories))
+const main = computed(() => displayCategory(props.product, props.categories))
 const own = computed(() => flattenCategories(props.categories).filter(c => props.product.categoryIds.includes(c.id)))
 const qty = computed(() => formatQuantity(props.product.quantity, props.product.unit))
 </script>

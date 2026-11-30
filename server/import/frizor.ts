@@ -72,6 +72,7 @@ export function mapFrizorExport(json: any, options: ImportOptions): ImportPlan {
             frozenAt,
             expiresAt: p.dlc ?? (frozenAt ? defaultExpiry(frozenAt) : null),
             description: clean(p.description) || null,
+            colorCategoryId: null,
             categoryIds: ids.map(id => catIds.get(id)).filter((id): id is string => !!id),
           })
         }

@@ -16,7 +16,7 @@ const sections = computed(() => {
   ].filter(s => s.items.length)
 })
 const place = (p: Product) => placeLabel(inventory.value!, p)
-const color = (p: Product) => displayCategory(p.categoryIds, inventory.value!.categories)?.color
+const color = (p: Product) => displayCategory(p, inventory.value!.categories)?.color
 const when = (p: Product) => {
   const d = daysBetween(today.value!, p.expiresAt!)
   if (d === 0) return 'hoy'
