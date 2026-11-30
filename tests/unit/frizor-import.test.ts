@@ -67,17 +67,22 @@ describe('name normalisation', () => {
     expect(p.freezers.map(f => f.name)).toEqual(['Office'])
     expect(names(p)).toEqual(['Café', 'Carne picada', 'A granel', 'Árbol'])
   })
-  it('numbers only duplicated drawer names, in order', () => {
-    expect(names(build({ F: ['#1 Verdura', 'Masas', '#2 Verdura', '#5 Verdura bolsas grandes', '#3 VERDURA'] })))
-      .toEqual(['Verdura 1', 'Masas', 'Verdura 2', 'Verdura bolsas grandes', 'Verdura 3'])
+  it('merges drawers with the same name into the first one, keeping their products and positions consecutive', () => {
+    const p = build({ F: ['#1 Verdura', 'Masas', '#2 Verdura', '#5 Verdura bolsas grandes', '#3 VERDURA'] })
+    expect(names(p)).toEqual(['Verdura', 'Masas', 'Verdura bolsas grandes'])
+    expect(p.drawers.map(d => d.position)).toEqual([0, 1, 2])
+    const verdura = p.drawers[0]!.id
+    expect(p.products.filter(x => x.drawerId === verdura)).toHaveLength(3)
+    expect(p.products.every(x => p.drawers.some(d => d.id === x.drawerId))).toBe(true)
   })
-  it('does not number equal names in different freezers', () => {
+  it('does not merge equal names in different freezers', () => {
     expect(names(build({ A: ['#1 Verdura'], B: ['#1 Verdura'] }))).toEqual(['Verdura', 'Verdura'])
   })
-  it('numbers duplicates across merged freezers and normalises the target name', () => {
+  it('merges duplicates across merged freezers and normalises the target name', () => {
     const p = build({ 'Congelador Cocina': ['#1 Verdura'], COCINA: ['#2 Verdura', 'Masas'] },
       [{ name: 'COCINA GRANDE', from: ['Congelador Cocina', 'COCINA'] }])
     expect(p.freezers.map(f => f.name)).toEqual(['Cocina grande'])
-    expect(names(p)).toEqual(['Verdura 1', 'Verdura 2', 'Masas'])
+    expect(names(p)).toEqual(['Verdura', 'Masas'])
+    expect(p.products).toHaveLength(3)
   })
 })

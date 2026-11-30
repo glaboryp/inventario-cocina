@@ -55,16 +55,19 @@ export function mapFrizorExport(json: any, options: ImportOptions): ImportPlan {
   groups.forEach((g, position) => {
     const freezer: Freezer = { id: crypto.randomUUID(), name: sentenceCase(g.name), position }
     plan.freezers.push(freezer)
-    let drawerPosition = 0
-    const freezerDrawers: Drawer[] = []
+    const byName = new Map<string, Drawer>()
     for (const src of g.sources) {
       for (const d of values(src.tiroirs)) {
         const raw = clean(d.nom)
         const products = values(d.contenu)
         if (!products.length && /^#\d+$/.test(raw)) continue
-        const drawer: Drawer = { id: crypto.randomUUID(), freezerId: freezer.id, name: drawerName(raw), position: drawerPosition++ }
-        plan.drawers.push(drawer)
-        freezerDrawers.push(drawer)
+        const name = drawerName(raw)
+        let drawer = byName.get(name)
+        if (!drawer) {
+          drawer = { id: crypto.randomUUID(), freezerId: freezer.id, name, position: byName.size }
+          byName.set(name, drawer)
+          plan.drawers.push(drawer)
+        }
         for (const p of products) {
           const frozenAt: string | null = p.datec ?? null
           const ids = [...new Set<string>([...(p.cat1 ?? []), ...(p.cat2 ?? [])].map(String))]
@@ -82,8 +85,6 @@ export function mapFrizorExport(json: any, options: ImportOptions): ImportPlan {
         }
       }
     }
-    const counts = Map.groupBy(freezerDrawers, d => d.name)
-    for (const same of counts.values()) if (same.length > 1) same.forEach((d, i) => { d.name = `${d.name} ${i + 1}` })
   })
   return plan
 }
