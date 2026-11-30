@@ -1,5 +1,5 @@
 import { productInput } from '../schemas'
-import type { Category, Unit } from '../types'
+import type { Category, Inventory, Unit } from '../types'
 import { defaultExpiry } from './expiry'
 
 export interface ProductForm {
@@ -29,7 +29,7 @@ export function nextExpiry(prevFrozenAt: string | null, expiresAt: string | null
 }
 
 export function parseQuantity(text: string, unit: Unit | null): number | null {
-  const n = Number(text.trim().replace(',', '.'))
+  const n = Number((unit === 'litros' ? text : text.replace(/\./g, '')).trim().replace(',', '.'))
   if (!text.trim() || Number.isNaN(n)) return null
   const clamped = Math.max(0, n)
   return unit === 'litros' ? Math.round(clamped * 100) / 100 : Math.round(clamped)
@@ -48,5 +48,21 @@ export function apiErrorMessage(status: number | undefined): string {
 export function validateForm(form: ProductForm): { data: ProductForm } | { error: string } {
   if (!form.name.trim()) return { error: 'Escribe un nombre.' }
   const parsed = productInput.safeParse({ ...form, name: form.name.trim() })
-  return parsed.success ? { data: parsed.data } : { error: parsed.error.issues[0]?.message ?? 'Revisa los datos.' }
+  if (parsed.success) return { data: parsed.data }
+  const custom = parsed.error.issues.find(i => i.code === 'custom')
+  return { error: custom?.message ?? 'Revisa los datos del producto.' }
 }
+
+export type NotFound =
+  | { kind: 'productGone' }
+  | { kind: 'drawerGone' }
+  | { kind: 'stale'; categoryIds: string[] }
+
+export function resolveNotFound(inv: Inventory | null | undefined, ctx: { productId: string | null; drawerId: string; categoryIds: string[] }): NotFound {
+  if (!inv) return ctx.productId ? { kind: 'productGone' } : { kind: 'drawerGone' }
+  if (ctx.productId && !inv.products.some(p => p.id === ctx.productId)) return { kind: 'productGone' }
+  if (!inv.drawers.some(d => d.id === ctx.drawerId)) return { kind: 'drawerGone' }
+  return { kind: 'stale', categoryIds: ctx.categoryIds.filter(id => inv.categories.some(c => c.id === id)) }
+}
+
+export const confirmDiscard = () => confirm('Hay cambios sin guardar. ¿Descartarlos?')

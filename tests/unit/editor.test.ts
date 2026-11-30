@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { apiErrorMessage, formatInput, nextExpiry, parseQuantity, toggleCategory, validateForm } from '../../shared/utils/editor'
-import type { Category } from '../../shared/types'
+import { apiErrorMessage, formatInput, nextExpiry, parseQuantity, resolveNotFound, toggleCategory, validateForm } from '../../shared/utils/editor'
+import type { Category, Inventory } from '../../shared/types'
 
 const A = '00000000-0000-4000-8000-00000000000a'
 const B = '00000000-0000-4000-8000-00000000000b'
@@ -45,6 +45,10 @@ describe('parseQuantity', () => {
     expect(parseQuantity(' ', 'g')).toBeNull()
     expect(parseQuantity('abc', 'g')).toBeNull()
   })
+  it('strips thousands dots except for litros', () => {
+    expect(parseQuantity('1.000', 'g')).toBe(1000)
+    expect(parseQuantity('1.5', 'litros')).toBe(1.5)
+  })
   it('formats with comma', () => {
     expect(formatInput(1.5)).toBe('1,5')
     expect(formatInput(null)).toBe('')
@@ -68,5 +72,29 @@ describe('validateForm', () => {
   it('rejects empty name and quantity without unit', () => {
     expect(validateForm({ ...base, name: ' ' })).toEqual({ error: 'Escribe un nombre.' })
     expect('error' in validateForm({ ...base, unit: null })).toBe(true)
+  })
+})
+
+describe('validateForm messages', () => {
+  it('uses a Spanish fallback for schema issues', () => {
+    const r = validateForm({ drawerId: 'x', name: 'Pan', quantity: 1, unit: 'unidades', frozenAt: null, expiresAt: null, description: null, categoryIds: [] })
+    expect(r).toEqual({ error: 'Revisa los datos del producto.' })
+  })
+})
+
+describe('resolveNotFound', () => {
+  const inv = (over: Partial<Inventory>): Inventory => ({
+    freezers: [], drawers: [{ id: 'd1', freezerId: 'f', name: 'D', position: 0 }], categories: [cats[0]!],
+    products: [{ id: 'p1', drawerId: 'd1', name: 'P', quantity: 1, unit: 'unidades', frozenAt: null, expiresAt: null, description: null, categoryIds: [] }], ...over,
+  })
+  it('product really gone', () => {
+    expect(resolveNotFound(inv({ products: [] }), { productId: 'p1', drawerId: 'd1', categoryIds: [] })).toEqual({ kind: 'productGone' })
+  })
+  it('editing with a deleted category keeps the product and prunes categories', () => {
+    expect(resolveNotFound(inv({}), { productId: 'p1', drawerId: 'd1', categoryIds: [A, B] })).toEqual({ kind: 'stale', categoryIds: [A] })
+  })
+  it('creating or copying into a deleted drawer', () => {
+    expect(resolveNotFound(inv({ drawers: [] }), { productId: null, drawerId: 'd1', categoryIds: [] })).toEqual({ kind: 'drawerGone' })
+    expect(resolveNotFound(inv({ drawers: [] }), { productId: 'p1', drawerId: 'd1', categoryIds: [] })).toEqual({ kind: 'drawerGone' })
   })
 })

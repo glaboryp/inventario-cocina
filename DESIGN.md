@@ -177,3 +177,7 @@ Geist en todo, cifras con `tabular-nums` en cantidades, fechas y contadores. Bas
 - Foco visible en todo (`focus-visible`, 2 px `focus`, offset 2 px), también sobre chips de color.
 - El color nunca va solo: categorías también por nombre accesible, caducidad también por texto e icono.
 - `lang="es"`, botones de icono con `aria-label`, pestañas con `role="tab"`/`aria-selected`, filtros y categorías con `aria-pressed`, unidad con `role="radio"`/`aria-checked`.
+
+### Desviaciones aprobadas
+
+- Editor: el foco inicial va al número de cantidad solo con puntero fino (`pointer: fine`); en móvil no se abre el teclado automáticamente, para no tapar el pie ni añadir toques.

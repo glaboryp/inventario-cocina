@@ -9,7 +9,7 @@ watch(() => [props.open, dialog.value] as const, ([open, el]) => {
   else if (!open && el.open) el.close()
 }, { flush: 'post', immediate: true })
 
-const discard = () => !props.guard || confirm('Hay cambios sin guardar. ¿Descartarlos?')
+const discard = () => !props.guard || confirmDiscard()
 
 function onClick(e: MouseEvent) {
   if (e.target === dialog.value && discard()) dialog.value?.close()

@@ -7,6 +7,7 @@ const emit = defineEmits<{ close: []; cancel: []; dirty: [value: boolean] }>()
 
 const { inventory } = useInventory()
 const { send } = useApi()
+const { fetch: fetchSession } = useUserSession()
 const categories = computed(() => inventory.value?.categories ?? [])
 
 const blank = (): ProductForm => {
@@ -25,6 +26,7 @@ const error = ref<{ message: string; status?: number } | null>(null)
 const notice = ref('')
 const busy = ref(false)
 watch(mode, () => { notice.value = '' })
+watch(() => form.quantity, () => { if (mode.value === 'zero') mode.value = 'edit' })
 const qtyInput = ref<HTMLElement>()
 
 const main = computed(() => displayCategory(form.categoryIds, categories.value))
@@ -39,6 +41,17 @@ function setFrozenAt(value: string) {
 
 const flash = useState<string>('flash', () => '')
 
+function onNotFound(fallback: string) {
+  const r = resolveNotFound(inventory.value, { productId: props.product?.id ?? null, drawerId: form.drawerId, categoryIds: form.categoryIds })
+  if (r.kind === 'stale') {
+    form.categoryIds = r.categoryIds
+    error.value = { message: 'El cajón o una categoría ya no existe. Revisa y vuelve a guardar.' }
+    return
+  }
+  flash.value = r.kind === 'drawerGone' ? 'Este cajón ya no existe' : fallback
+  emit('close')
+}
+
 async function run(action: () => Promise<unknown>, done?: () => void) {
   error.value = null
   notice.value = ''
@@ -49,11 +62,11 @@ async function run(action: () => Promise<unknown>, done?: () => void) {
   }
   catch (e) {
     const err = e as Error & { status?: number }
-    if (err.status === 404) {
-      flash.value = err.message
-      emit('close')
+    if (err.status === 404) onNotFound(err.message)
+    else {
+      error.value = { message: err.message, status: err.status }
+      if (err.status === 401) fetchSession()
     }
-    else error.value = { message: err.message, status: err.status }
   }
   finally {
     busy.value = false
@@ -73,7 +86,7 @@ function validated() {
 function save(confirmedZero = false) {
   const data = validated()
   if (!data) return
-  if (props.product && data.quantity === 0 && !confirmedZero) {
+  if (data.quantity === 0 && !confirmedZero) {
     error.value = null
     mode.value = 'zero'
     return
@@ -92,7 +105,8 @@ function remove() {
 }
 function move(drawerId: string) {
   mode.value = 'edit'
-  run(() => send('PATCH', `/api/products/${props.product!.id}`, { drawerId }))
+  const data = validated()
+  if (data) run(() => send('PATCH', `/api/products/${props.product!.id}`, { ...data, drawerId }))
 }
 
 onMounted(() => {
@@ -113,7 +127,7 @@ onMounted(() => {
     </button>
   </header>
 
-  <form class="px-4 sm:px-6 pb-4 space-y-6" @submit.prevent="save()">
+  <div class="px-4 sm:px-6 pb-4 space-y-6">
     <div ref="qtyInput">
       <QuantityField v-model:quantity="form.quantity" v-model:unit="form.unit" />
     </div>
@@ -141,21 +155,21 @@ onMounted(() => {
     </fieldset>
     <div>
       <label class="label" for="ed-desc">Descripción</label>
-      <textarea id="ed-desc" rows="2" class="field h-auto py-3 resize-none" placeholder="Formato, paquetes, para qué es…" :value="form.description ?? ''" @input="form.description = ($event.target as HTMLTextAreaElement).value || null" />
+      <textarea id="ed-desc" rows="2" class="field h-auto py-3 resize-none" maxlength="2000" placeholder="Formato, paquetes, para qué es…" :value="form.description ?? ''" @input="form.description = ($event.target as HTMLTextAreaElement).value || null" />
     </div>
-  </form>
+  </div>
 
   <footer class="sticky bottom-0 bg-surface border-t border-line px-4 sm:px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
     <p v-if="error" class="mb-2 text-sm font-medium text-danger" role="alert">
       {{ error.message }}
-      <NuxtLink v-if="error.status === 401" to="/login" class="underline">Entrar</NuxtLink>
+      <NuxtLink v-if="error.status === 401" to="/login" class="inline-flex items-center min-h-tap px-2 underline">Entrar</NuxtLink>
     </p>
     <p v-else-if="notice" class="mb-2 text-sm font-medium text-ink" role="status">{{ notice }}</p>
 
     <template v-if="mode === 'zero'">
-      <p class="mb-2 font-medium">La cantidad es 0. ¿Eliminar el producto?</p>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" class="act text-danger" :disabled="busy" @click="remove">Eliminar</button>
+      <p class="mb-2 font-medium">{{ product ? 'La cantidad es 0. ¿Eliminar el producto?' : 'La cantidad es 0. ¿Guardar así?' }}</p>
+      <div class="grid gap-2" :class="product ? 'grid-cols-2' : 'grid-cols-1'">
+        <button v-if="product" type="button" class="act text-danger" :disabled="busy" @click="remove">Eliminar</button>
         <button type="button" class="act" :disabled="busy" @click="save(true)">Guardar con 0</button>
       </div>
       <button type="button" class="act w-full mt-2" @click="mode = 'edit'">Volver</button>

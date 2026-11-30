@@ -11,19 +11,20 @@ const dirty = ref(false)
 const open = computed(() => !!props.product || !!props.drawerId)
 const location = computed(() => {
   const inv = inventory.value
-  if (!inv) return ''
-  const drawer = inv.drawers.find(d => d.id === (props.product?.drawerId ?? props.drawerId))
-  const freezer = inv.freezers.find(f => f.id === drawer?.freezerId)
-  return drawer && freezer ? `${freezer.name} / ${drawer.name}` : ''
+  const target = props.product ?? { drawerId: props.drawerId } as Product
+  if (!inv || !inv.drawers.some(d => d.id === target.drawerId)) return ''
+  return placeLabel(inv, target)
 })
-const editable = computed(() => loggedIn.value || !props.product)
+const editable = ref(false)
+watch(open, (v) => {
+  if (v) editable.value = loggedIn.value || !props.product
+  else dirty.value = false
+}, { immediate: true })
 const key = computed(() => props.product?.id ?? `new-${props.drawerId}`)
 
 function close() {
-  if (dirty.value && !confirm('Hay cambios sin guardar. ¿Descartarlos?')) return
-  emit('close')
+  if (!dirty.value || confirmDiscard()) emit('close')
 }
-watch(open, (v) => { if (!v) dirty.value = false })
 </script>
 
 <template>
