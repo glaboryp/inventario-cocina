@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import { Hourglass, Search } from 'lucide-vue-next'
+import { Hourglass, LogOut, Search, Settings } from 'lucide-vue-next'
 
 const { loggedIn, clear } = useUserSession()
-const { inventory } = useInventory()
-const expiredCount = computed(() => {
-  const today = todayLocal()
-  return inventory.value?.products.filter(p => expiryStatus(p.expiresAt, today) === 'expired').length ?? 0
-})
+const { inventory, refresh } = useInventory()
+const today = useToday()
+const expiringCount = computed(() =>
+  inventory.value && today.value ? expiringProducts(inventory.value, today.value).length : 0,
+)
+
+function onVisible() {
+  if (document.visibilityState === 'visible') refresh()
+}
+onMounted(() => document.addEventListener('visibilitychange', onVisible))
+onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible))
 
 async function logout() {
   await clear()
@@ -25,17 +31,23 @@ async function logout() {
         </NuxtLink>
         <span class="flex-1" />
         <NuxtLink to="/" class="nav-link hidden md:inline-flex" exact-active-class="nav-link-active">Inventario</NuxtLink>
-        <NuxtLink to="/caduca" class="nav-link" active-class="nav-link-active" :aria-label="`Caduca pronto, ${expiredCount} caducados`">
+        <NuxtLink to="/caduca" class="nav-link" active-class="nav-link-active" :aria-label="`Caduca pronto, ${expiringCount} productos`">
           <Hourglass class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
           <span class="hidden md:inline">Caduca pronto</span>
-          <span v-if="expiredCount" class="count">{{ expiredCount }}</span>
+          <span v-if="expiringCount" class="count">{{ expiringCount }}</span>
         </NuxtLink>
         <NuxtLink to="/buscar" class="nav-link" active-class="nav-link-active" aria-label="Buscar">
           <Search class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
           <span class="hidden md:inline">Buscar</span>
         </NuxtLink>
-        <NuxtLink v-if="loggedIn" to="/ajustes" class="nav-link" active-class="nav-link-active">Ajustes</NuxtLink>
-        <button v-if="loggedIn" type="button" class="nav-link" @click="logout">Salir</button>
+        <NuxtLink v-if="loggedIn" to="/ajustes" class="nav-link" active-class="nav-link-active" aria-label="Ajustes">
+          <Settings class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
+          <span class="hidden md:inline">Ajustes</span>
+        </NuxtLink>
+        <button v-if="loggedIn" type="button" class="nav-link" aria-label="Salir" @click="logout">
+          <LogOut class="size-5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
+          <span class="hidden md:inline">Salir</span>
+        </button>
         <NuxtLink v-else to="/login" class="nav-link" active-class="nav-link-active">Entrar</NuxtLink>
       </div>
     </header>
