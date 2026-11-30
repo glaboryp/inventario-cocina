@@ -16,6 +16,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "drizzle-orm": "^0.45.4",
+    "entities": "^9.0.0",
     "nuxt": "^4.7.0",
     "nuxt-auth-utils": "^0.6.2",
     "postgres": "^4.1.1",

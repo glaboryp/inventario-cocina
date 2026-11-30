@@ -1,0 +1,32 @@
+{
+  "name": "frizors",
+  "cat": {
+    "101": {"idcategorie": 101, "idcatparent": null, "libelle": "Fritos", "couleur_b": "#FFFFFF", "couleur_t": "#000000"},
+    "102": {"idcategorie": 102, "idcatparent": null, "libelle": "Verdura", "couleur_b": "#57a957", "couleur_t": "#ffffff"},
+    "103": {"idcategorie": 103, "idcatparent": null, "libelle": "Carnes", "couleur_b": "#c43c35", "couleur_t": "#ffffff"},
+    "104": {"idcategorie": 104, "idcatparent": 103, "libelle": "Aves", "couleur_b": "#E05034", "couleur_t": "#ffffff"}
+  },
+  "frizors": {
+    "1": {"id": 1, "nom": "Congelador Cocina", "nbtiroirs": 2, "etat": 1, "theme": "frizor", "tiroirs": {
+      "11": {"id": 11, "nom": "#1 Verdura", "contenu": {
+        "501": {"idcontenu": 501, "idproduit": 901, "libelle": "Pimiento rojo", "nb": 2, "datec": "2026-03-12", "dlc": "2027-03-12", "cat1": ["102"]},
+        "502": {"idcontenu": 502, "idproduit": 902, "libelle": "Espinaca", "datec": "2026-03-12", "cat1": ["102"]},
+        "503": {"idcontenu": 503, "idproduit": 903, "libelle": "Bonito", "poids": 2200, "datec": "2026-05-01", "dlc": "2027-05-01", "description": "  Lomos  ", "cat1": ["103"]},
+        "504": {"idcontenu": 504, "idproduit": 904, "libelle": "Sin nada", "description": ""}
+      }},
+      "12": {"id": 12, "nom": "Reposter&iacute;a", "contenu": {
+        "505": {"idcontenu": 505, "idproduit": 905, "libelle": "Croquetas", "nbportions": 20, "datec": "2026-07-07", "dlc": "2027-07-07", "cat1": ["101"]},
+        "506": {"idcontenu": 506, "idproduit": 906, "libelle": "Fingers de pollo", "nb": "3", "datec": "2026-07-07", "dlc": "2027-07-07", "cat1": ["101", "103"], "cat2": ["104"]}
+      }}
+    }},
+    "2": {"id": 2, "nom": "OFFICE", "nbtiroirs": 1, "etat": 1, "theme": "frizor", "tiroirs": {
+      "21": {"id": 21, "nom": "CAF&Eacute; ", "contenu": []}
+    }},
+    "3": {"id": 3, "nom": "COCINA", "nbtiroirs": 2, "etat": 1, "theme": "frizor", "tiroirs": {
+      "31": {"id": 31, "nom": "#1 A GRANEL", "contenu": {
+        "507": {"idcontenu": 507, "idproduit": 907, "libelle": "Pan", "nb": 4, "datec": "2026-01-10", "dlc": "2026-12-31", "cat1": ["101"]}
+      }},
+      "38": {"id": 38, "nom": "#8", "contenu": []}
+    }}
+  }
+}
