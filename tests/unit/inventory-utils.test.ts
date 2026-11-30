@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { expiringProducts, locationOf, searchProducts } from '../../shared/utils/inventory'
+import { expiringProducts, locationOf, placeLabel, searchProducts } from '../../shared/utils/inventory'
 import type { Inventory, Product } from '../../shared/types'
 
 const p = (id: string, name: string, expiresAt: string | null, drawerId = 'd1'): Product => ({
@@ -41,5 +41,11 @@ describe('locationOf', () => {
     const loc = locationOf(inv, inv.products[0]!)
     expect(loc.freezer.name).toBe('OFFICE')
     expect(loc.drawer.name).toBe('Postres')
+  })
+})
+
+describe('placeLabel', () => {
+  it('joins freezer and drawer names', () => {
+    expect(placeLabel(inv, inv.products[0]!)).toBe('OFFICE / Postres')
   })
 })

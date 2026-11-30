@@ -9,12 +9,8 @@ const input = ref<HTMLInputElement | null>(null)
 onMounted(() => input.value?.focus())
 
 const results = computed(() => (inventory.value ? searchProducts(inventory.value, query.value) : []))
-const place = (p: Product) => {
-  const { freezer, drawer } = locationOf(inventory.value!, p)
-  return `${freezer.name} / ${drawer.name}`
-}
+const place = (p: Product) => placeLabel(inventory.value!, p)
 function openProduct(p: Product) {
-  // Task 11: when loggedIn, open the editor here instead of the read-only detail
   selected.value = p
 }
 </script>

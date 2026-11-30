@@ -58,7 +58,6 @@ function selectFreezer(id: string) {
   navigateTo({ query: { c: id } }, { replace: true })
 }
 function openProduct(p: Product) {
-  // Task 11: when loggedIn, open the editor here instead of the read-only detail
   selected.value = p
 }
 </script>

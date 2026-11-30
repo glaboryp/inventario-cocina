@@ -15,10 +15,7 @@ const sections = computed(() => {
     { key: 'soon', title: 'Caduca en menos de 2 meses', icon: Clock, tone: 'text-soon', items: all.slice(expired.length) },
   ].filter(s => s.items.length)
 })
-const place = (p: Product) => {
-  const { freezer, drawer } = locationOf(inventory.value!, p)
-  return `${freezer.name} / ${drawer.name}`
-}
+const place = (p: Product) => placeLabel(inventory.value!, p)
 const color = (p: Product) => displayCategory(p.categoryIds, inventory.value!.categories)?.color
 const when = (p: Product) => {
   const d = daysBetween(today.value!, p.expiresAt!)
@@ -26,7 +23,6 @@ const when = (p: Product) => {
   return d < 0 ? `hace ${-d} ${d === -1 ? 'día' : 'días'}` : `en ${d} ${d === 1 ? 'día' : 'días'}`
 }
 function openProduct(p: Product) {
-  // Task 11: when loggedIn, open the editor here instead of the read-only detail
   selected.value = p
 }
 </script>

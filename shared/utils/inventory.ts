@@ -23,3 +23,8 @@ export function locationOf(inv: Inventory, product: Product): { freezer: Freezer
   const freezer = inv.freezers.find(f => f.id === drawer.freezerId)!
   return { freezer, drawer }
 }
+
+export function placeLabel(inv: Inventory, product: Product): string {
+  const { freezer, drawer } = locationOf(inv, product)
+  return `${freezer.name} / ${drawer.name}`
+}
