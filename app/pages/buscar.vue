@@ -27,8 +27,6 @@ function openProduct(p: Product) {
       </li>
     </ul>
     <p v-else-if="query.trim()" class="py-8 text-center text-ink-muted" role="status">No hay nada con ese nombre</p>
-    <BottomSheet :open="!!selected" :label="selected?.name" @close="selected = null">
-      <ProductDetail v-if="selected" :product="selected" :categories="inventory.categories" :location="place(selected)" @close="selected = null" />
-    </BottomSheet>
+    <ProductSheet :product="selected" @close="selected = null" />
   </div>
 </template>

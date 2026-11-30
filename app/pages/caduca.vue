@@ -55,8 +55,6 @@ function openProduct(p: Product) {
         </ul>
       </section>
     </div>
-    <BottomSheet :open="!!selected" :label="selected?.name" @close="selected = null">
-      <ProductDetail v-if="selected" :product="selected" :categories="inventory.categories" :location="place(selected)" @close="selected = null" />
-    </BottomSheet>
+    <ProductSheet :product="selected" @close="selected = null" />
   </div>
 </template>

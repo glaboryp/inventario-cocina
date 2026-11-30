@@ -89,3 +89,17 @@
   }
   @media (prefers-reduced-motion: reduce) { .sheet[open] { animation: none; } }
 }
+
+@layer components {
+  .step { @apply w-12 sm:w-14 h-14 shrink-0 rounded-control border border-control bg-surface text-lg font-semibold text-ink tabular-nums transition-colors duration-150; }
+  .step:hover { @apply bg-sunken; }
+  .step:active { @apply bg-line; }
+  .qty-input { @apply w-0 min-w-0 flex-1 h-14 rounded-control border-2 border-ink bg-surface text-center text-[32px] font-semibold tabular-nums text-ink; }
+  .seg { @apply h-11 rounded-[4px] text-[15px] font-medium text-ink-muted transition-colors duration-150; }
+  .seg[aria-checked="true"] { @apply bg-surface text-ink font-semibold; box-shadow: 0 1px 2px rgb(15 23 32 / .12); }
+  .act { @apply inline-flex items-center justify-center gap-1.5 h-tap px-2 rounded-control border border-control bg-surface text-sm font-medium text-ink text-center leading-tight transition-colors duration-150; }
+  .act:hover { @apply bg-sunken; }
+  .primary-btn { @apply w-full h-tap-lg rounded-control bg-primary text-white text-base font-semibold transition-colors duration-150; }
+  .primary-btn:hover { @apply bg-primary-hover; }
+  .primary-btn:disabled, .act:disabled { @apply opacity-60; }
+}

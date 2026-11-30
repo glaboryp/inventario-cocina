@@ -14,6 +14,7 @@ const freezerId = computed(() => {
 const freezer = computed(() => inventory.value?.freezers.find(f => f.id === freezerId.value))
 const categoryId = ref<string | null>(null)
 const selected = ref<Product | null>(null)
+const adding = ref<string | null>(null)
 
 const drawerIds = computed(() => new Set(inventory.value?.drawers.filter(d => d.freezerId === freezerId.value).map(d => d.id)))
 const expiredByFreezer = computed(() => {
@@ -47,12 +48,6 @@ const cards = computed(() => {
     .filter(c => !matching.value || c.products.length)
 })
 const categoryName = computed(() => inventory.value?.categories.find(c => c.id === categoryId.value)?.name)
-const location = computed(() => {
-  const inv = inventory.value
-  if (!inv || !selected.value) return ''
-  const { freezer, drawer } = locationOf(inv, selected.value)
-  return `${freezer.name} / ${drawer.name}`
-})
 
 function selectFreezer(id: string) {
   navigateTo({ query: { c: id } }, { replace: true })
@@ -79,6 +74,7 @@ function openProduct(p: Product) {
           :today="today"
           :can-add="loggedIn"
           @select="openProduct"
+          @add="adding = c.drawer.id"
         />
       </div>
       <p v-else-if="categoryId" class="py-8 text-center text-ink-muted">
@@ -87,8 +83,6 @@ function openProduct(p: Product) {
       </p>
       <p v-else class="py-8 text-center text-ink-muted">Este congelador no tiene cajones.</p>
     </div>
-    <BottomSheet :open="!!selected" :label="selected?.name" @close="selected = null">
-      <ProductDetail v-if="selected" :product="selected" :categories="inventory.categories" :location="location" @close="selected = null" />
-    </BottomSheet>
+    <ProductSheet :product="selected" :drawer-id="adding" @close="selected = null; adding = null" />
   </div>
 </template>

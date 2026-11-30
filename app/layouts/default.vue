@@ -4,6 +4,8 @@ import { Hourglass, LogOut, Search, Settings } from 'lucide-vue-next'
 const { loggedIn, clear } = useUserSession()
 const { inventory, refresh } = useInventory()
 const today = useToday()
+const flash = useState<string>('flash', () => '')
+watch(flash, (v) => { if (v) setTimeout(() => { flash.value = '' }, 4000) })
 const expiringCount = computed(() =>
   inventory.value && today.value ? expiringProducts(inventory.value, today.value).length : 0,
 )
@@ -51,6 +53,7 @@ async function logout() {
         <NuxtLink v-else to="/login" class="nav-link" active-class="nav-link-active">Entrar</NuxtLink>
       </div>
     </header>
+    <p v-if="flash" class="fixed inset-x-4 bottom-4 z-10 mx-auto max-w-sm rounded-control bg-ink px-4 py-3 text-center text-white shadow-pop" role="status">{{ flash }}</p>
     <main>
       <slot />
     </main>
