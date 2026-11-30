@@ -117,6 +117,7 @@ onMounted(() => {
 </script>
 
 <template>
+  <div class="sticky top-0 z-10 bg-surface border-b border-line">
   <div class="flex justify-center pt-2 sm:hidden" aria-hidden="true"><span class="h-1 w-10 rounded-full bg-line-strong" /></div>
   <header class="flex items-start gap-3 px-4 sm:px-6 pt-3 sm:pt-5 pb-3">
     <span class="mt-1.5 size-4 rounded-[4px] shrink-0 bg-sunken" :style="{ background: main?.color, boxShadow: 'inset 0 0 0 1px rgb(15 23 32 / .16)' }" aria-hidden="true" />
@@ -128,6 +129,7 @@ onMounted(() => {
       <X class="size-6 shrink-0" :stroke-width="1.75" aria-hidden="true" />
     </button>
   </header>
+  </div>
 
   <div class="px-4 sm:px-6 pb-4 space-y-6">
     <div ref="qtyInput">

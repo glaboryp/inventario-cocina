@@ -11,7 +11,7 @@ const qty = computed(() => formatQuantity(props.product.quantity, props.product.
 </script>
 
 <template>
-  <header class="flex items-start gap-3 px-4 sm:px-6 pt-3 sm:pt-5 pb-3">
+  <header class="sticky top-0 z-10 bg-surface border-b border-line flex items-start gap-3 px-4 sm:px-6 pt-3 sm:pt-5 pb-3">
     <span class="mt-1.5 size-4 rounded-[4px] shrink-0 bg-sunken" :style="{ background: main?.color, boxShadow: 'inset 0 0 0 1px rgb(15 23 32 / .16)' }" aria-hidden="true" />
     <div class="min-w-0 flex-1">
       <h2 class="text-xl font-semibold leading-7">{{ product.name }}</h2>
