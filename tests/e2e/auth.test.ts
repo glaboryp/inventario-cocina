@@ -32,6 +32,6 @@ describe('auth', () => {
     const setCookie = res.headers.get('set-cookie')!
     expect(setCookie).toContain('Max-Age=31536000')
     const cookie = setCookie.split(';')[0]
-    expect((await send('POST', '/api/products', { headers: { cookie } })).status).not.toBe(401)
+    expect((await send('POST', '/api/products', { headers: { cookie } })).status).toBe(400)
   })
 })
