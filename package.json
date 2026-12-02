@@ -12,7 +12,8 @@
     "postinstall": "nuxt prepare",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "import:frizor": "tsx scripts/import-frizor.ts"
+    "import:frizor": "tsx scripts/import-frizor.ts",
+    "typecheck": "nuxt prepare && nuxt typecheck"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -30,8 +31,11 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
     "@nuxt/test-utils": "^4.4.0",
+    "@types/node": "^26.6.11",
     "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.15",
-    "vitest": "^5.1.2"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.3.14"
   }
 }

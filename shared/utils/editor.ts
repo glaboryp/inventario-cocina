@@ -76,5 +76,3 @@ export function resolveNotFound(inv: Inventory | null | undefined, ctx: { produc
   if (!inv.drawers.some(d => d.id === ctx.drawerId)) return { kind: 'drawerGone' }
   return { kind: 'stale', categoryIds: ctx.categoryIds.filter(id => inv.categories.some(c => c.id === id)) }
 }
-
-export const confirmDiscard = () => confirm('Hay cambios sin guardar. ¿Descartarlos?')
