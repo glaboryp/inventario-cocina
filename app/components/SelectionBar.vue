@@ -27,7 +27,10 @@ async function run(body: object, done: string) {
     const err = e as Error & { status?: number }
     error.value = err.message
     mode.value = 'idle'
-    if (err.status === 401) fetchSession()
+    if (err.status === 401) {
+      flash.value = err.message
+      fetchSession()
+    }
   }
   finally {
     busy.value = false
