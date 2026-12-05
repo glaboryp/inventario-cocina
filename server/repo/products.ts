@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import type { z } from 'zod'
 import type { Product, Unit } from '../../shared/types'
 import type { productInput, productPatch } from '../../shared/schemas'
@@ -59,4 +59,42 @@ export async function updateProduct(db: Db, id: string, patch: Patch): Promise<P
 
 export async function deleteProduct(db: Db, id: string): Promise<boolean> {
   return (await db.delete(products).where(eq(products.id, id)).returning({ id: products.id })).length > 0
+}
+
+class Missing extends Error {}
+
+async function allOrNothing(db: Db, ids: string[], run: (tx: Db) => Promise<number>): Promise<boolean> {
+  try {
+    await db.transaction(async (tx) => {
+      if (await run(tx as unknown as Db) !== ids.length) throw new Missing()
+    })
+    return true
+  }
+  catch (e) {
+    if (e instanceof Missing) return false
+    throw e
+  }
+}
+
+export function deleteProducts(db: Db, ids: string[]): Promise<boolean> {
+  return allOrNothing(db, ids, async tx =>
+    (await tx.delete(products).where(inArray(products.id, ids)).returning({ id: products.id })).length)
+}
+
+export function moveProducts(db: Db, ids: string[], drawerId: string): Promise<boolean> {
+  return allOrNothing(db, ids, async tx =>
+    (await tx.update(products).set({ drawerId, updatedAt: new Date() }).where(inArray(products.id, ids)).returning({ id: products.id })).length)
+}
+
+export function copyProducts(db: Db, ids: string[]): Promise<boolean> {
+  return allOrNothing(db, ids, async (tx) => {
+    const originals = await tx.select().from(products).where(inArray(products.id, ids))
+    const links = await tx.select().from(productCategories).where(inArray(productCategories.productId, ids))
+    for (const { id, createdAt: _c, updatedAt: _u, ...fields } of originals) {
+      const [row] = await tx.insert(products).values(fields).returning({ id: products.id })
+      const categoryIds = links.filter(l => l.productId === id).map(l => l.categoryId)
+      if (categoryIds.length) await tx.insert(productCategories).values(link(row!.id, categoryIds))
+    }
+    return originals.length
+  })
 }

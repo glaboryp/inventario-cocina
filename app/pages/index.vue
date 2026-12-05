@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SquareCheck } from 'lucide-vue-next'
 import type { Product } from '~~/shared/types'
 
 const { inventory, refresh } = useInventory()
@@ -15,6 +16,12 @@ const freezer = computed(() => inventory.value?.freezers.find(f => f.id === free
 const categoryId = ref<string | null>(null)
 const selected = ref<Product | null>(null)
 const adding = ref<string | null>(null)
+const selection = ref<Set<string> | null>(null)
+const selectedIds = computed(() => {
+  const sel = selection.value
+  return sel ? (inventory.value?.products ?? []).filter(p => sel.has(p.id)).map(p => p.id) : []
+})
+watch(loggedIn, (v) => { if (!v) selection.value = null })
 
 const drawerIds = computed(() => new Set(inventory.value?.drawers.filter(d => d.freezerId === freezerId.value).map(d => d.id)))
 const expiredByFreezer = computed(() => {
@@ -52,8 +59,18 @@ const categoryName = computed(() => inventory.value?.categories.find(c => c.id =
 function selectFreezer(id: string) {
   navigateTo({ query: { c: id } }, { replace: true })
 }
+function toggle(p: Product) {
+  const sel = selection.value!
+  if (!sel.delete(p.id)) sel.add(p.id)
+}
 function openProduct(p: Product) {
-  selected.value = p
+  if (selection.value) toggle(p)
+  else selected.value = p
+}
+function hold(p: Product) {
+  if (!loggedIn.value) return
+  if (selection.value) toggle(p)
+  else selection.value = new Set([p.id])
 }
 </script>
 
@@ -61,8 +78,11 @@ function openProduct(p: Product) {
   <div v-if="inventory && freezer">
     <FreezerTabs :freezers="inventory.freezers" :selected="freezerId" :expired="expiredByFreezer" @select="selectFreezer" />
     <CategoryFilter v-model="categoryId" :categories="inventory.categories" />
-    <div class="mx-auto max-w-screen-xl px-4 pb-10">
+    <div class="mx-auto max-w-screen-xl px-4" :class="selection ? 'pb-48 sm:pb-32' : 'pb-10'">
       <h1 class="sr-only">{{ freezer.name }}</h1>
+      <div v-if="loggedIn && cards.length" class="flex justify-end mb-2">
+        <button type="button" class="act px-3" :class="{ invisible: selection }" @click="selection = new Set()"><SquareCheck class="size-4 shrink-0" :stroke-width="1.75" aria-hidden="true" />Seleccionar</button>
+      </div>
       <div v-if="cards.length" class="columns-1 md:columns-2 xl:columns-3 gap-3">
         <DrawerCard
           v-for="c in cards"
@@ -73,7 +93,10 @@ function openProduct(p: Product) {
           :categories="inventory.categories"
           :today="today"
           :can-add="loggedIn"
+          :selection="selection"
+          :holdable="loggedIn"
           @select="openProduct"
+          @hold="hold"
           @add="adding = c.drawer.id"
         />
       </div>
@@ -83,6 +106,7 @@ function openProduct(p: Product) {
       </p>
       <p v-else class="py-8 text-center text-ink-muted">Este congelador no tiene cajones.</p>
     </div>
+    <SelectionBar v-if="selection" :ids="selectedIds" @done="selection = null" @cancel="selection = null" />
     <ProductSheet :product="selected" :drawer-id="adding" @close="selected = null; adding = null" />
   </div>
   <div v-else class="mx-auto max-w-screen-xl px-4 py-10 text-center text-ink-muted">

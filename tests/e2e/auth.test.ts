@@ -14,6 +14,7 @@ describe('auth', () => {
     ['POST', '/api/products'],
     ['PATCH', '/api/products/x'],
     ['DELETE', '/api/products/x'],
+    ['POST', '/api/products/bulk'],
     ['POST', '/api/freezers'],
     ['POST', '/api/drawers'],
     ['POST', '/api/categories'],

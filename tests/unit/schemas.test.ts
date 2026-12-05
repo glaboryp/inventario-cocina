@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { productInput, productPatch, categoryInput } from '../../shared/schemas'
+import { productInput, productPatch, categoryInput, bulkInput } from '../../shared/schemas'
 
 const base = {
   drawerId: '8f14e45f-ceea-467f-a0e6-1e4c5a7b3c11', name: 'Pollo', quantity: null, unit: null,
@@ -48,5 +48,20 @@ describe('categoryInput', () => {
   it('rejects non-hex colors', () => {
     expect(categoryInput.safeParse({ name: 'Carnes', color: 'red', parentId: null }).success).toBe(false)
     expect(categoryInput.safeParse({ name: 'Carnes', color: '#FFaa00', parentId: null }).success).toBe(true)
+  })
+})
+
+describe('bulkInput', () => {
+  it('accepts each action with valid ids', () => {
+    expect(bulkInput.safeParse({ action: 'delete', ids: [X, Y] }).success).toBe(true)
+    expect(bulkInput.safeParse({ action: 'move', ids: [X], drawerId: base.drawerId }).success).toBe(true)
+    expect(bulkInput.safeParse({ action: 'copy', ids: [X] }).success).toBe(true)
+  })
+  it('rejects bad payloads', () => {
+    expect(bulkInput.safeParse({ action: 'move', ids: [X] }).success).toBe(false)
+    expect(bulkInput.safeParse({ action: 'copy', ids: [] }).success).toBe(false)
+    expect(bulkInput.safeParse({ action: 'copy', ids: [X, X] }).success).toBe(false)
+    expect(bulkInput.safeParse({ action: 'delete', ids: Array.from({ length: 201 }, () => crypto.randomUUID()) }).success).toBe(false)
+    expect(bulkInput.safeParse({ action: 'rename', ids: [X] }).success).toBe(false)
   })
 })
