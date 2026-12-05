@@ -13,6 +13,9 @@ describe('quantity', () => {
     expect(formatQuantity(2200, 'g')).toBe('2,2 kg')
     expect(formatQuantity(2.5, 'litros')).toBe('2,5 L')
     expect(formatQuantity(null, null)).toBe('')
+    expect(formatQuantity(1, 'unidades', true)).toBe('1 ud.')
+    expect(formatQuantity(20, 'porciones', true)).toBe('20 porc.')
+    expect(formatQuantity(2200, 'g', true)).toBe('2,2 kg')
   })
   it('steps', () => {
     expect(stepsFor('unidades')).toEqual([-10, -1, 1, 10])
