@@ -80,8 +80,8 @@ function hold(p: Product) {
     <CategoryFilter v-model="categoryId" :categories="inventory.categories" />
     <div class="mx-auto max-w-screen-xl px-4" :class="selection ? 'pb-48 sm:pb-32' : 'pb-10'">
       <h1 class="sr-only">{{ freezer.name }}</h1>
-      <div v-if="loggedIn && !selection && cards.length" class="flex justify-end mb-2">
-        <button type="button" class="act px-3" @click="selection = new Set()"><SquareCheck class="size-4 shrink-0" :stroke-width="1.75" aria-hidden="true" />Seleccionar</button>
+      <div v-if="loggedIn && cards.length" class="flex justify-end mb-2">
+        <button type="button" class="act px-3" :class="{ invisible: selection }" @click="selection = new Set()"><SquareCheck class="size-4 shrink-0" :stroke-width="1.75" aria-hidden="true" />Seleccionar</button>
       </div>
       <div v-if="cards.length" class="columns-1 md:columns-2 xl:columns-3 gap-3">
         <DrawerCard
