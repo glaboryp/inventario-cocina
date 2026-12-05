@@ -29,5 +29,11 @@ export const freezerInput = z.object({ name })
 export const drawerInput = z.object({ freezerId: uuid, name })
 export const drawerPatch = z.object({ name: name.optional(), freezerId: uuid.optional() })
 export const categoryInput = z.object({ name, color: z.string().regex(/^#[0-9a-f]{6}$/i), parentId: uuid.nullable() })
+const bulkIds = z.array(uuid).min(1).max(200).refine(ids => new Set(ids).size === ids.length)
+export const bulkInput = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('delete'), ids: bulkIds }),
+  z.object({ action: z.literal('move'), ids: bulkIds, drawerId: uuid }),
+  z.object({ action: z.literal('copy'), ids: bulkIds }),
+])
 export const orderInput = z.object({ ids: z.array(uuid) })
 export const drawerOrderInput = orderInput.extend({ freezerId: uuid })

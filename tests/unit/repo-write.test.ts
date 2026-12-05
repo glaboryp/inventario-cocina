@@ -5,7 +5,7 @@ import { getInventory } from '../../server/repo/inventory'
 import { createFreezer } from '../../server/repo/freezers'
 import { createDrawer, deleteDrawer } from '../../server/repo/drawers'
 import { createCategory, updateCategory, deleteCategory, InvalidParent } from '../../server/repo/categories'
-import { createProduct, updateProduct } from '../../server/repo/products'
+import { createProduct, updateProduct, deleteProducts, moveProducts, copyProducts } from '../../server/repo/products'
 import { isForeignKeyViolation } from '../../server/utils/route'
 import { reorder } from '../../server/repo/order'
 import { drawers } from '../../server/db/schema'
@@ -117,5 +117,47 @@ describe('write repo', () => {
     await expect(updateCategory(db, other.id, { name: 'O', color: '#000000', parentId: child.id })).rejects.toBeInstanceOf(InvalidParent)
     expect(await updateCategory(db, child.id, { name: 'C', color: '#000000', parentId: other.id })).toMatchObject({ parentId: other.id })
     expect(await updateCategory(db, child.id, { name: 'C', color: '#000000', parentId: null })).toMatchObject({ parentId: null })
+  })
+
+  it('deleteProducts deletes all given ids; unknown id → false and nothing deleted', async () => {
+    const fz = await createFreezer(db, { name: 'F1' })
+    const dr = await createDrawer(db, { freezerId: fz.id, name: 'C1' })
+    const [a, b, c] = await Promise.all(['A', 'B', 'C'].map(name => createProduct(db, { ...empty, drawerId: dr.id, name })))
+    expect(await deleteProducts(db, [a!.id, b!.id])).toBe(true)
+    expect((await getInventory(db)).products.map(p => p.id)).toEqual([c!.id])
+    expect(await deleteProducts(db, [c!.id, crypto.randomUUID()])).toBe(false)
+    expect((await getInventory(db)).products.map(p => p.id)).toEqual([c!.id])
+  })
+
+  it('moveProducts moves all; unknown id or drawer leaves everything in place', async () => {
+    const fz = await createFreezer(db, { name: 'F1' })
+    const d1 = await createDrawer(db, { freezerId: fz.id, name: 'C1' })
+    const d2 = await createDrawer(db, { freezerId: fz.id, name: 'C2' })
+    const a = await createProduct(db, { ...empty, drawerId: d1.id, name: 'A' })
+    const b = await createProduct(db, { ...empty, drawerId: d1.id, name: 'B' })
+    expect(await moveProducts(db, [a.id, b.id], d2.id)).toBe(true)
+    expect((await getInventory(db)).products.map(p => p.drawerId)).toEqual([d2.id, d2.id])
+    expect(await moveProducts(db, [a.id, crypto.randomUUID()], d1.id)).toBe(false)
+    const err = await moveProducts(db, [a.id], crypto.randomUUID()).catch(e => e)
+    expect(isForeignKeyViolation(err)).toBe(true)
+    expect((await getInventory(db)).products.map(p => p.drawerId)).toEqual([d2.id, d2.id])
+  })
+
+  it('copyProducts duplicates fields and categories; unknown id → false and no copies', async () => {
+    const fz = await createFreezer(db, { name: 'F1' })
+    const dr = await createDrawer(db, { freezerId: fz.id, name: 'C1' })
+    const x = await createCategory(db, { name: 'X', color: '#111111', parentId: null })
+    const y = await createCategory(db, { name: 'Y', color: '#222222', parentId: null })
+    const p = await createProduct(db, { drawerId: dr.id, name: 'Lomo', quantity: 2, unit: 'unidades', frozenAt: '2026-11-01', expiresAt: '2027-05-01', description: 'Del mercado', categoryIds: [x.id, y.id], colorCategoryId: y.id })
+    expect(await copyProducts(db, [p.id])).toBe(true)
+    const all = (await getInventory(db)).products
+    expect(all).toHaveLength(2)
+    const copy = all.find(q => q.id !== p.id)!
+    const { id: _a, categoryIds: pc, ...pf } = p
+    const { id: _b, categoryIds: cc, ...cf } = copy
+    expect(cf).toEqual(pf)
+    expect([...cc].sort()).toEqual([...pc].sort())
+    expect(await copyProducts(db, [p.id, crypto.randomUUID()])).toBe(false)
+    expect((await getInventory(db)).products).toHaveLength(2)
   })
 })
