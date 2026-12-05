@@ -2,11 +2,11 @@ import type { Unit } from '../types'
 
 const fmt = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 2 })
 
-export function formatQuantity(quantity: number | null, unit: Unit | null): string {
+export function formatQuantity(quantity: number | null, unit: Unit | null, short = false): string {
   if (quantity === null || unit === null) return ''
   switch (unit) {
-    case 'unidades': return `${fmt(quantity)} ${quantity === 1 ? 'unidad' : 'unidades'}`
-    case 'porciones': return `${fmt(quantity)} ${quantity === 1 ? 'porción' : 'porciones'}`
+    case 'unidades': return `${fmt(quantity)} ${short ? 'ud.' : quantity === 1 ? 'unidad' : 'unidades'}`
+    case 'porciones': return `${fmt(quantity)} ${short ? 'porc.' : quantity === 1 ? 'porción' : 'porciones'}`
     case 'g': return quantity >= 1000 ? `${fmt(quantity / 1000)} kg` : `${fmt(quantity)} g`
     case 'litros': return `${fmt(quantity)} L`
   }

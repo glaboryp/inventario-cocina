@@ -39,6 +39,8 @@
   --spacing-tap-lg: 3.25rem;
 }
 
+@custom-variant compact (&:where(.compact *));
+
 @layer base {
   body { @apply bg-ground text-ink font-sans antialiased; }
   ::selection { background: var(--color-focus); color: #fff; }
@@ -103,6 +105,7 @@
   .seg[aria-checked="true"] { @apply bg-surface text-ink font-semibold; box-shadow: 0 1px 2px rgb(15 23 32 / .12); }
   .act { @apply inline-flex items-center justify-center gap-1.5 h-tap px-2 rounded-control border border-control bg-surface text-sm font-medium text-ink text-center leading-tight transition-colors duration-150; }
   .act:hover { @apply bg-sunken; }
+  .act[aria-pressed="true"] { @apply bg-ink border-ink text-white; }
   .primary-btn { @apply w-full h-tap-lg rounded-control bg-primary text-white text-base font-semibold transition-colors duration-150; }
   .primary-btn:hover { @apply bg-primary-hover; }
   .primary-btn:disabled, .act:disabled { @apply opacity-60; }

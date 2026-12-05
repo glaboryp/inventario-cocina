@@ -31,13 +31,14 @@ const bg = computed(() => main.value?.color ?? null)
 const fg = computed(() => (bg.value ? textColorFor(bg.value) : null))
 const dots = computed(() => dotCategories(props.product, props.categories))
 const qty = computed(() => formatQuantity(props.product.quantity, props.product.unit))
+const shortQty = computed(() => formatQuantity(props.product.quantity, props.product.unit, true))
 const status = computed(() => (props.today ? expiryStatus(props.product.expiresAt, props.today) : null))
 </script>
 
 <template>
   <button
     type="button"
-    class="chip"
+    class="chip compact:min-h-0 compact:gap-1.5 compact:px-2 compact:py-1 compact:text-sm"
     :class="{ 'select-none [-webkit-touch-callout:none]': holdable }"
     :style="{ '--chip-bg': bg ?? 'var(--color-sunken)', '--chip-fg': fg ?? 'var(--color-ink)' }"
     :aria-pressed="selected"
@@ -55,10 +56,11 @@ const status = computed(() => (props.today ? expiryStatus(props.product.expiresA
     </span>
     <span class="min-w-0">
       <span class="font-medium">{{ product.name }}</span>
-      <span v-if="qty" class="font-normal"> · {{ qty }}</span>
+      <span v-if="qty" class="font-normal compact:hidden"> · {{ qty }}</span>
+      <span v-if="qty" class="font-normal hidden compact:inline"> · {{ shortQty }}</span>
       <span v-if="own.length" class="sr-only">. Categorías: {{ own.map(c => c.name).join(', ') }}</span>
     </span>
-    <span v-if="status === 'expired'" class="badge badge-expired"><CircleAlert class="size-3.5 shrink-0" :stroke-width="1.75" aria-hidden="true" />Caducado</span>
-    <span v-else-if="status === 'soon'" class="badge badge-soon"><Clock class="size-3.5 shrink-0" :stroke-width="1.75" aria-hidden="true" />&lt; 2 meses</span>
+    <span v-if="status === 'expired'" class="badge badge-expired compact:h-5 compact:px-1"><CircleAlert class="size-3.5 shrink-0" :stroke-width="1.75" aria-hidden="true" /><span class="compact:sr-only">Caducado</span></span>
+    <span v-else-if="status === 'soon'" class="badge badge-soon compact:h-5 compact:px-1"><Clock class="size-3.5 shrink-0" :stroke-width="1.75" aria-hidden="true" /><span class="compact:sr-only">&lt; 2 meses</span></span>
   </button>
 </template>

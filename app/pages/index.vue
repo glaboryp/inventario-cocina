@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { SquareCheck } from 'lucide-vue-next'
+import { Rows4, SquareCheck } from 'lucide-vue-next'
 import type { Product } from '~~/shared/types'
 
 const { inventory, refresh } = useInventory()
 const today = useToday()
 const route = useRoute()
 const { loggedIn } = useUserSession()
+const compact = useCookie<boolean>('compact', { default: () => false, maxAge: 60 * 60 * 24 * 365 })
 
 const freezerId = computed(() => {
   const inv = inventory.value
@@ -78,10 +79,11 @@ function hold(p: Product) {
   <div v-if="inventory && freezer">
     <FreezerTabs :freezers="inventory.freezers" :selected="freezerId" :expired="expiredByFreezer" @select="selectFreezer" />
     <CategoryFilter v-model="categoryId" :categories="inventory.categories" />
-    <div class="mx-auto max-w-screen-xl px-4" :class="selection ? 'pb-48 sm:pb-32' : 'pb-10'">
+    <div class="mx-auto max-w-screen-xl px-4" :class="[selection ? 'pb-48 sm:pb-32' : 'pb-10', { compact }]">
       <h1 class="sr-only">{{ freezer.name }}</h1>
-      <div v-if="loggedIn && cards.length" class="flex justify-end mb-2">
-        <button type="button" class="act px-3" :class="{ invisible: selection }" @click="selection = new Set()"><SquareCheck class="size-4 shrink-0" :stroke-width="1.75" aria-hidden="true" />Seleccionar</button>
+      <div v-if="cards.length" class="flex justify-end gap-2 mb-2">
+        <button type="button" class="act px-3" :aria-pressed="compact" @click="compact = !compact"><Rows4 class="size-4 shrink-0" :stroke-width="1.75" aria-hidden="true" />Compacto</button>
+        <button v-if="loggedIn" type="button" class="act px-3" :class="{ invisible: selection }" @click="selection = new Set()"><SquareCheck class="size-4 shrink-0" :stroke-width="1.75" aria-hidden="true" />Seleccionar</button>
       </div>
       <div v-if="cards.length" class="columns-1 md:columns-2 xl:columns-3 gap-3">
         <DrawerCard
