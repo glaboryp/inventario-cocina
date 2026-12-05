@@ -1,9 +1,29 @@
 <script setup lang="ts">
-import { CircleAlert, Clock } from 'lucide-vue-next'
+import { Check, CircleAlert, Clock } from 'lucide-vue-next'
 import type { Category, Product } from '~~/shared/types'
 
-const props = defineProps<{ product: Product; categories: Category[]; today: string | null }>()
-defineEmits<{ select: [] }>()
+const props = withDefaults(defineProps<{ product: Product; categories: Category[]; today: string | null; selected?: boolean; holdable?: boolean }>(), { selected: undefined })
+const emit = defineEmits<{ select: []; hold: [] }>()
+
+let timer: ReturnType<typeof setTimeout> | undefined
+let start = { x: 0, y: 0 }
+let held = false
+function down(e: PointerEvent) {
+  if (!props.holdable || e.button !== 0) return
+  held = false
+  start = { x: e.clientX, y: e.clientY }
+  clearTimeout(timer)
+  timer = setTimeout(() => { held = true; emit('hold') }, 500)
+}
+function cancel() { clearTimeout(timer) }
+function move(e: PointerEvent) {
+  if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) cancel()
+}
+function click() {
+  if (held) held = false
+  else emit('select')
+}
+onBeforeUnmount(cancel)
 
 const own = computed(() => flattenCategories(props.categories).filter(c => props.product.categoryIds.includes(c.id)))
 const main = computed(() => displayCategory(props.product, props.categories))
@@ -18,9 +38,18 @@ const status = computed(() => (props.today ? expiryStatus(props.product.expiresA
   <button
     type="button"
     class="chip"
+    :class="{ 'select-none [-webkit-touch-callout:none]': holdable }"
     :style="{ '--chip-bg': bg ?? 'var(--color-sunken)', '--chip-fg': fg ?? 'var(--color-ink)' }"
-    @click="$emit('select')"
+    :aria-pressed="selected"
+    @click="click"
+    @pointerdown="down"
+    @pointermove="move"
+    @pointerup="cancel"
+    @pointercancel="cancel"
+    @pointerleave="cancel"
+    @contextmenu="holdable && $event.preventDefault()"
   >
+    <Check v-if="selected" class="size-4 shrink-0" :stroke-width="2" aria-hidden="true" />
     <span v-if="dots.length" class="flex gap-1 mr-1.5 self-center" aria-hidden="true">
       <span v-for="d in dots" :key="d.id" class="dot" :style="{ background: d.color }" :title="d.name" />
     </span>

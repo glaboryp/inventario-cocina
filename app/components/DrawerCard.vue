@@ -2,8 +2,8 @@
 import { Plus } from 'lucide-vue-next'
 import type { Category, Drawer, Product } from '~~/shared/types'
 
-const props = defineProps<{ drawer: Drawer; products: Product[]; total: number; categories: Category[]; today: string | null; canAdd: boolean }>()
-defineEmits<{ select: [product: Product]; add: [] }>()
+const props = defineProps<{ drawer: Drawer; products: Product[]; total: number; categories: Category[]; today: string | null; canAdd: boolean; selection: Set<string> | null; holdable: boolean }>()
+defineEmits<{ select: [product: Product]; add: []; hold: [product: Product] }>()
 
 const sorted = computed(() => [...props.products].sort((a, b) => a.name.localeCompare(b.name, 'es')))
 </script>
@@ -19,7 +19,7 @@ const sorted = computed(() => [...props.products].sort((a, b) => a.name.localeCo
       </button>
     </header>
     <div v-if="sorted.length" class="flex flex-wrap gap-2 px-3 pb-3">
-      <ProductChip v-for="p in sorted" :key="p.id" :product="p" :categories="categories" :today="today" @select="$emit('select', p)" />
+      <ProductChip v-for="p in sorted" :key="p.id" :product="p" :categories="categories" :today="today" @select="$emit('select', p)" :selected="selection ? selection.has(p.id) : undefined" :holdable="holdable" @hold="$emit('hold', p)" />
     </div>
     <p v-else class="mx-3 mb-3 px-3 py-4 rounded-control border border-dashed border-line-strong text-sm text-ink-muted text-center">Vacío</p>
   </section>
